@@ -58,6 +58,12 @@ describe('privacy tenet: the app sends nothing on its own', () => {
       'its SHA-256 matches the fingerprint inside the signed chunk (changelog 444). Sends nothing but ' +
       'the request for the file. Gated by assertNetworkAllowed. Described in public/privacy.html ' +
       '("Premium modules": supporting files fetched without a key, checked against a fingerprint).',
+    'components/OfflineIndicator.jsx':
+      'The offline check (changelog 518): only when the browser itself reports the connection is ' +
+      'gone, one HEAD request for this site\'s own /robots.txt (no-store, a timestamp query so the ' +
+      'service worker cannot answer it), so the badge does not say "Offline" when it is not. It ' +
+      'sends nothing but the request for the file. Gated by assertNetworkAllowed. Described in ' +
+      'public/privacy.html (the hosting paragraph) and public/verify.html.',
   };
 
   it('makes no network call outside the allowlist', () => {

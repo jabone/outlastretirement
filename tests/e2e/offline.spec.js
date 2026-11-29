@@ -23,6 +23,9 @@ test.describe('offline', () => {
     await context.setOffline(true);
     await page.reload();
     await expect(page.getByText('Portfolio Projection Horizon')).toBeVisible();
+    // Changelog 518: the badge checks with the site before it shows, and
+    // with the network really off that check fails, so it still shows.
+    await expect(page.getByText(/You\u2019re offline/)).toBeVisible({ timeout: 10_000 });
 
     await openPlanSettings(page);
     await expect(page.getByRole('button', { name: 'Household', exact: true })).toBeVisible();

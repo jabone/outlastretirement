@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { WifiOff } from 'lucide-react';
+import { assertNetworkAllowed } from '../utils/localOnlyMode';
 
 // The offline badge (changelog 115): the other half of the privacy
 // demonstration. When the browser reports the connection is gone
@@ -21,19 +22,64 @@ import { WifiOff } from 'lucide-react';
 // button), and the pill opens the card again. Each new loss of connection
 // shows the card in full once more.
 export const COLLAPSE_AFTER_MS = 8000;
+export const RECHECK_MS = 30000;
+
+// Changelog 518: the browser's own flag (navigator.onLine) is sometimes
+// wrong -- after a Mac wakes from sleep, with some VPNs and virtual network
+// adapters, and in Safari -- and the badge said "Offline" while Live
+// Pricing was refreshing. So "offline" from the browser is now checked
+// with one tiny request for this site's own robots.txt (no-store, a query
+// string so the service worker's precache cannot answer it, nothing about
+// the plan in it) before the badge shows, and checked again every
+// RECHECK_MS and whenever the page comes back into view while it shows.
+// In Local-Only Mode the app makes no optional requests, so there the
+// browser's flag is taken as it is.
+export async function reallyOffline() {
+  if (typeof navigator === 'undefined' || navigator.onLine !== false) return false;
+  try {
+    assertNetworkAllowed();
+  } catch {
+    return true; // Local-Only Mode: no request; the browser's flag stands.
+  }
+  try {
+    const res = await fetch(`/robots.txt?online-check=${Date.now()}`, { method: 'HEAD', cache: 'no-store' });
+    return !res || typeof res.status !== 'number';
+  } catch {
+    return true;
+  }
+}
 
 const OfflineIndicator = () => {
-  const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
+  // Starts online: the badge shows only once "offline" has been checked.
+  const [online, setOnline] = useState(true);
   const [collapsed, setCollapsed] = useState(false);
 
   useEffect(() => {
+    let stopped = false;
+    const check = async ({ fresh = false } = {}) => {
+      const offline = await reallyOffline();
+      if (stopped) return;
+      setOnline((was) => {
+        if (offline && (was || fresh)) setCollapsed(false);
+        return !offline;
+      });
+    };
     const goOnline = () => setOnline(true);
-    const goOffline = () => { setOnline(false); setCollapsed(false); };
+    const goOffline = () => { check({ fresh: true }); };
+    const onVisible = () => { if (document.visibilityState === 'visible') check(); };
     window.addEventListener('online', goOnline);
     window.addEventListener('offline', goOffline);
+    window.addEventListener('focus', onVisible);
+    document.addEventListener('visibilitychange', onVisible);
+    check({ fresh: true });
+    const timer = setInterval(() => { if (navigator.onLine === false) check(); }, RECHECK_MS);
     return () => {
+      stopped = true;
+      clearInterval(timer);
       window.removeEventListener('online', goOnline);
       window.removeEventListener('offline', goOffline);
+      window.removeEventListener('focus', onVisible);
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, []);
 
