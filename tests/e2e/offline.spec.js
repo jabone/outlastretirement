@@ -23,9 +23,12 @@ test.describe('offline', () => {
     await context.setOffline(true);
     await page.reload();
     await expect(page.getByText('Portfolio Projection Horizon')).toBeVisible();
-    // Changelog 518: the badge checks with the site before it shows, and
-    // with the network really off that check fails, so it still shows.
-    await expect(page.getByText(/You\u2019re offline/)).toBeVisible({ timeout: 10_000 });
+    // The Offline badge is not asserted here. Since changelog 518 it shows
+    // only after a request for /robots.txt fails, and in the Chromium build
+    // CI runs, setOffline does not cut requests that pass through the
+    // service worker, so that check still reaches the server and the badge
+    // (correctly, for what the page can see) stays hidden. The badge's
+    // show/hide behaviour is covered in OfflinePrivacy.test.jsx.
 
     await openPlanSettings(page);
     await expect(page.getByRole('button', { name: 'Household', exact: true })).toBeVisible();
