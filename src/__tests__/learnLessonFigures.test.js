@@ -173,7 +173,7 @@ describe('the figures the lessons quote are the ones the app shows', () => {
   });
 
   it('the first retirement year: what they need, its parts, and the gap (lesson 2 slides 5-7)', () => {
-    // $68,100 = $46,800 living costs + $19,400 health care + $1,900
+    // $68,000 = $46,800 living costs + $19,400 health care + $1,900
     // mortgage (each to the nearest hundred, in today's dollars). The
     // health bar is the ACA bridge plus Medicare premiums; income tax that
     // year is a few dollars and is left off the bar.
@@ -181,22 +181,22 @@ describe('the figures the lessons quote are the ones the app shows', () => {
     const living = real(retirementYear, 'lifestyleExpenses');
     const health = real(retirementYear, 'healthcareBridge') + real(retirementYear, 'irmaaCost');
     const mortgage = real(retirementYear, 'mortgagePaymentThisYear');
-    pin('who-pays-me-when-i-stop-working', 5, '$68,100', need, 100);
+    pin('who-pays-me-when-i-stop-working', 5, '$68,000', need, 100);
     pin('who-pays-me-when-i-stop-working', 5, '$46,800 living costs', living, 100);
     pin('who-pays-me-when-i-stop-working', 5, '$19,400 health care', health, 100);
     pin('who-pays-me-when-i-stop-working', 5, '$1,900 mortgage', mortgage, 100);
     says('who-pays-me-when-i-stop-working', 5, 'sixty-eight thousand dollars');
 
     // The gap: need minus Social Security, filled from savings.
-    pin('who-pays-me-when-i-stop-working', 6, 'need $68,100', need, 100);
+    pin('who-pays-me-when-i-stop-working', 6, 'need $68,000', need, 100);
     pin('who-pays-me-when-i-stop-working', 6, 'pays $34,400', real(retirementYear, 'ssIncome'), 100);
-    pin('who-pays-me-when-i-stop-working', 6, 'the gap: $33,700', real(retirementYear, 'drawdown'), 100);
+    pin('who-pays-me-when-i-stop-working', 6, 'the gap: $33,600', real(retirementYear, 'drawdown'), 100);
 
     // Two years on, Angie reaches Medicare (Ray is 67) and the need falls
     // to about $55,000.
     const rayIs67 = yearRayIs(67);
     expect(row(rayIs67).healthcareBridge, 'the ACA bridge should end when Angie reaches Medicare').toBe(0);
-    pin('who-pays-me-when-i-stop-working', 7, 'from $68,100', need, 100);
+    pin('who-pays-me-when-i-stop-working', 7, 'from $68,000', need, 100);
     pin('who-pays-me-when-i-stop-working', 7, 'about $55,000 at 67', real(rayIs67, 'totalExpenses'), 1000);
   });
 
@@ -208,8 +208,8 @@ describe('the figures the lessons quote are the ones the app shows', () => {
     pin('who-pays-me-when-i-stop-working', 8, 'the 2037 row', retirementYear);
     pin('who-pays-me-when-i-stop-working', 8, 'the year Ray is 65', row(retirementYear).age1);
     pin('who-pays-me-when-i-stop-working', 8, 'In: $34,417', real(retirementYear, 'ssIncome'));
-    pin('who-pays-me-when-i-stop-working', 8, 'Out: $68,103', real(retirementYear, 'totalExpenses'));
-    pin('who-pays-me-when-i-stop-working', 8, 'From savings: $33,687', real(retirementYear, 'drawdown'));
+    pin('who-pays-me-when-i-stop-working', 8, 'Out: $68,044', real(retirementYear, 'totalExpenses'));
+    pin('who-pays-me-when-i-stop-working', 8, 'From savings: $33,627', real(retirementYear, 'drawdown'));
   });
 
   it('what they spend today, from the shortcut (lesson 3 slides 2 and 5)', () => {
@@ -287,10 +287,10 @@ describe('the figures the lessons quote are the ones the app shows', () => {
 
     const spendLess = shortRow('Demo: Spend $500 a month less in retirement');
     pin('my-plan-runs-short', 5, '$40,000 a year in retirement, down from $46,000', scenario('Demo: Spend $500 a month less in retirement').lifestyleExpense);
-    pin('my-plan-runs-short', 6, 'ends in 2061, when Ray is 89', spendLess.year);
-    expect(spendLess.age1).toBe(89);
-    expect(lessonSlide('my-plan-runs-short', 6).text).toContain('seven more years');
-    expect(spendLess.year - planEnds, 'slide 6 says "seven more years"').toBe(7);
+    pin('my-plan-runs-short', 6, 'ends in 2062, when Ray is 90', spendLess.year);
+    expect(spendLess.age1).toBe(90);
+    expect(lessonSlide('my-plan-runs-short', 6).text).toContain('eight more years');
+    expect(spendLess.year - planEnds, 'slide 6 says "eight more years"').toBe(8);
 
     const saveMore = shortRow('Demo: Save $500 a month more');
     pin('my-plan-runs-short', 8, 'ends in 2061, when Ray is 89', saveMore.year);
@@ -301,7 +301,7 @@ describe('the figures the lessons quote are the ones the app shows', () => {
     // The five-bar summary names all four dates again.
     pin('my-plan-runs-short', 9, 'The plan as it stands: 2054', planEnds);
     pin('my-plan-runs-short', 9, 'Work two more years: 2066', workTwoMore.year);
-    pin('my-plan-runs-short', 9, 'Spend $500 less: 2061', spendLess.year, 1, 'last');
+    pin('my-plan-runs-short', 9, 'Spend $500 less: 2062', spendLess.year, 1, 'last');
     pin('my-plan-runs-short', 9, 'Save $500 more: 2061', saveMore.year, 1, 'last');
   });
 
@@ -398,17 +398,17 @@ describe('the figures the lessons quote are the ones the app shows', () => {
     pin(L, 3, '401(k)s $331,374', realEnd(2036, 'preTaxEnd'), 1, 'last');
     pin(L, 3, 'brokerage $14,438', realEnd(2036, 'taxableEnd'));
     pin(L, 5, 'Draw Taxable $14,438', real(2037, 'drawTaxable'));
-    pin(L, 5, 'Draw PreTax $19,249', real(2037, 'drawPreTax'));
-    pin(L, 5, '$34,400', real(2038, 'drawPreTax'));
+    pin(L, 5, 'Draw PreTax $19,189', real(2037, 'drawPreTax'));
+    pin(L, 5, '$34,339', real(2038, 'drawPreTax'));
     pin(L, 5, 'about $20,000 a year', real(2039, 'drawPreTax'), 2000);
-    pin(L, 6, '2037, $60', real(2037, 'totalTaxesPaid'), 1, 'last');
+    pin(L, 6, '2037, $49', real(2037, 'totalTaxesPaid'), 1, 'last');
     // The narration rounds it in words so the recording outlives a few
     // dollars' drift: under a hundred dollars that year.
     says(L, 6, 'less than a hundred dollars in 2037');
     expect(real(2037, 'totalTaxesPaid')).toBeLessThan(100);
-    pin(L, 6, '2038, $2,087', real(2038, 'totalTaxesPaid'), 1, 'last');
+    pin(L, 6, '2038, $2,076', real(2038, 'totalTaxesPaid'), 1, 'last');
     for (let y = 2039; y <= 2044; y += 1) expect(Math.round(real(y, 'totalTaxesPaid')), `lesson 9 slide 6 says $0 tax in ${y}`).toBe(0);
-    pin(L, 8, 'about $6,600 required', real(2047, 'rmdAmount'), 100);
+    pin(L, 8, 'about $6,700 required', real(2047, 'rmdAmount'), 100);
     pin(L, 8, 'already take about $23,000', real(2047, 'drawPreTax'), 1000);
     expect(row(2047).age1).toBe(75);
     expect(row(2046).rmdAmount || 0).toBe(0);

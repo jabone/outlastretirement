@@ -472,12 +472,17 @@ describe('calculator.js core logic', () => {
         ...NEUTRAL, birthYear1: 1961, retireAge1: 65, claimingAge1: 65,
         medicarePartBInflationRate: 10, medicarePartDInflationRate: 20,
       });
-      const y1 = proj.years.find(y => y.age1 === 65); // index 0
-      const y2 = proj.years.find(y => y.age1 === 66); // index 1
+      const y1 = proj.years.find(y => y.age1 === 65); // index 0, 2026
+      const y2 = proj.years.find(y => y.age1 === 66); // index 1, 2027: published
+      const y3 = proj.years.find(y => y.age1 === 67); // index 2, 2028: 2027 carried one year
       expect(y1.partBCost).toBeCloseTo(202.90 * 12, 2);
       expect(y1.partDCost).toBeCloseTo(38.99 * 12, 2);
-      expect(y2.partBCost).toBeCloseTo(202.90 * 1.10 * 12, 2);
-      expect(y2.partDCost).toBeCloseTo(38.99 * 1.20 * 12, 2);
+      // 2027 is a published year (MEDICARE_TABLES, changelog 519): exact,
+      // whatever the rates; the rates compound from there.
+      expect(y2.partBCost).toBeCloseTo(209.40 * 12, 2);
+      expect(y2.partDCost).toBeCloseTo(41.33 * 12, 2);
+      expect(y3.partBCost).toBeCloseTo(209.40 * 1.10 * 12, 2);
+      expect(y3.partDCost).toBeCloseTo(41.33 * 1.20 * 12, 2);
       expect(y2.irmaaCost).toBeCloseTo(y2.partBCost + y2.partDCost, 2);
     });
 
@@ -933,7 +938,7 @@ describe('calculator.js core logic', () => {
     it('is inert with the flag off, and inert without a ledger', () => {
       // Branches on DATA, never entitlement -- so nothing changes for a plan
       // that has not opted in, and GOLDEN is the guard.
-      expect(runProjection(DEFAULT_INPUTS).endingBalance).toBeCloseTo(37633.6111, 2);
+      expect(runProjection(DEFAULT_INPUTS).endingBalance).toBeCloseTo(46368.9323, 2);
       const noLedger = { ...DEFAULT_INPUTS, ...solvent, ...crashAtRetirement };
       expect(runProjection({ ...noLedger, floorAwareGuardrailsEnabled: true }).endingBalance)
         .toBeCloseTo(runProjection(noLedger).endingBalance, 6);
@@ -985,7 +990,7 @@ describe('calculator.js core logic', () => {
       const led = runProjection(withLedger(ledgerOf(14400, 0, 33600), { housingExpensePct: 30 }));
       const classic = runProjection({ ...DEFAULT_INPUTS, housingExpensePct: 30 });
       expect(led.endingBalance).toBeCloseTo(classic.endingBalance, 6);
-      expect(runProjection(DEFAULT_INPUTS).endingBalance).toBeCloseTo(37633.6111, 2);
+      expect(runProjection(DEFAULT_INPUTS).endingBalance).toBeCloseTo(46368.9323, 2);
     });
 
     it('compounds the health slice at medicalInflationRate', () => {
@@ -1149,9 +1154,9 @@ describe('calculator.js core logic', () => {
     it('leaves the engine completely alone', () => {
       // The ledger sums at edit time; calculator.js only ever reads the
       // annual lifestyleExpense total, exactly as with monthly mode.
-      expect(runProjection(DEFAULT_INPUTS).endingBalance).toBeCloseTo(37633.6111, 2);
+      expect(runProjection(DEFAULT_INPUTS).endingBalance).toBeCloseTo(46368.9323, 2);
       const withLedger = runProjection({ ...DEFAULT_INPUTS, spendingBlueprint: ledger() });
-      expect(withLedger.endingBalance).toBeCloseTo(37633.6111, 2);
+      expect(withLedger.endingBalance).toBeCloseTo(46368.9323, 2);
     });
   });
 
@@ -1283,7 +1288,7 @@ describe('calculator.js core logic', () => {
       const r = computeSpendingBridge(DEFAULT_INPUTS, 53084.5);
       expect(r.steps.filter((st) => st.direction !== 'start' && st.amount > 0).map((st) => st.id))
         .toEqual(currentDebtService(DEFAULT_INPUTS) > 0 ? ['mortgage'] : []);
-      expect(runProjection(DEFAULT_INPUTS).endingBalance).toBeCloseTo(37633.6111, 2);
+      expect(runProjection(DEFAULT_INPUTS).endingBalance).toBeCloseTo(46368.9323, 2);
     });
   });
 
@@ -1350,7 +1355,7 @@ describe('calculator.js core logic', () => {
 
     it('changes nothing about the projection itself', () => {
       // Pure reporting: the GOLDEN regression value is the guard.
-      expect(runProjection(DEFAULT_INPUTS).endingBalance).toBeCloseTo(37633.6111, 2);
+      expect(runProjection(DEFAULT_INPUTS).endingBalance).toBeCloseTo(46368.9323, 2);
     });
   });
 
@@ -2421,7 +2426,7 @@ describe('calculator.js core logic', () => {
       // with the announced wage base and earnings-test amounts) lifted the
       // default couple's benefits for every later year and lands at
       // 131,290.75.
-      expect(proj.endingBalance).toBeCloseTo(37633.6111, 2);
+      expect(proj.endingBalance).toBeCloseTo(46368.9323, 2);
     });
   });
 
@@ -2742,7 +2747,7 @@ describe('calculator.js core logic', () => {
       // claimingAge1/2's existing Full Retirement Age default) and
       // preTaxContribution1 (6000->7000, still inside the 10-15%
       // recommended savings-rate band) were bumped to restore solvency.
-      expect(proj.endingBalance).toBeCloseTo(37633.6111, 2);
+      expect(proj.endingBalance).toBeCloseTo(46368.9323, 2);
       expect(proj.years.every(y => y.nuaOrdinaryIncome === 0)).toBe(true);
     });
 
@@ -2810,7 +2815,7 @@ describe('calculator.js core logic', () => {
       // claimingAge1/2's existing Full Retirement Age default) and
       // preTaxContribution1 (6000->7000, still inside the 10-15%
       // recommended savings-rate band) were bumped to restore solvency.
-      expect(proj.endingBalance).toBeCloseTo(37633.6111, 2);
+      expect(proj.endingBalance).toBeCloseTo(46368.9323, 2);
       expect(proj.years.every(y => y.mortgageBalance === 0 && y.otherDebtBalance === 0)).toBe(true);
     });
 
@@ -3025,7 +3030,7 @@ describe('calculator.js core logic', () => {
       // Golden regression value for DEFAULT_INPUTS' (solvent) ending
       // balance -- see the comment on the identical assertion in the
       // Multi-heir estate splitting describe block above for the history.
-      expect(off.endingBalance).toBeCloseTo(37633.6111, 2);
+      expect(off.endingBalance).toBeCloseTo(46368.9323, 2);
       expect(off.years.every(y => y.homeValue === 0 && y.reverseMortgageBalance === 0)).toBe(true);
     });
 
@@ -3096,7 +3101,7 @@ describe('calculator.js core logic', () => {
       // Golden regression value for DEFAULT_INPUTS' (solvent) ending
       // balance -- see the comment on the identical assertion in the
       // Multi-heir estate splitting describe block above for the history.
-      expect(off.endingBalance).toBeCloseTo(37633.6111, 2);
+      expect(off.endingBalance).toBeCloseTo(46368.9323, 2);
       expect(off.years.every(y => y.lifeInsuranceCashValue === 0 && y.lifeInsuranceNetDeathBenefit === 0)).toBe(true);
     });
 
@@ -3244,7 +3249,7 @@ describe('calculator.js core logic', () => {
       // Golden regression value for DEFAULT_INPUTS' (solvent) ending
       // balance -- see the comment on the identical assertion in the
       // Multi-heir estate splitting describe block above for the history.
-      expect(off.endingBalance).toBeCloseTo(37633.6111, 2);
+      expect(off.endingBalance).toBeCloseTo(46368.9323, 2);
       expect(off.years.every(y => y.preTaxBasis === 0 && y.backdoorRothContribution === 0)).toBe(true);
     });
 
@@ -3524,7 +3529,7 @@ describe('calculator.js core logic', () => {
       // Golden regression value for DEFAULT_INPUTS' (solvent) ending
       // balance -- see the comment on the identical assertion in the
       // Multi-heir estate splitting describe block above for the history.
-      expect(off.endingBalance).toBeCloseTo(37633.6111, 2);
+      expect(off.endingBalance).toBeCloseTo(46368.9323, 2);
     });
 
     it('401k mode uses the age-based elective deferral limit instead of the manual amount', () => {
@@ -3702,7 +3707,7 @@ describe('calculator.js core logic', () => {
       // Golden regression value for DEFAULT_INPUTS' (solvent) ending
       // balance -- see the comment on the identical assertion in the
       // Multi-heir estate splitting describe block above for the history.
-      expect(off.endingBalance).toBeCloseTo(37633.6111, 2);
+      expect(off.endingBalance).toBeCloseTo(46368.9323, 2);
       expect(off.years.every(y => y.lossCarryforward === 0 && y.taxLossHarvestedThisYear === 0)).toBe(true);
     });
 
@@ -4336,7 +4341,7 @@ describe('calculator.js core logic', () => {
   describe('Concentrated Stock Position (runProjection)', () => {
     it('has no effect on any existing plan when disabled (fully backward compatible)', () => {
       const proj = runProjection(DEFAULT_INPUTS);
-      expect(proj.endingBalance).toBeCloseTo(37633.6111, 2);
+      expect(proj.endingBalance).toBeCloseTo(46368.9323, 2);
       proj.years.forEach(y => {
         expect(y.concentratedStockBalance).toBe(0);
         expect(y.concentratedStockDiversified).toBe(0);
@@ -4746,7 +4751,7 @@ describe('calculator.js core logic', () => {
 
     it('has no effect on any existing plan when disabled (fully backward compatible)', () => {
       const proj = runProjection(DEFAULT_INPUTS);
-      expect(proj.endingBalance).toBeCloseTo(37633.6111, 2);
+      expect(proj.endingBalance).toBeCloseTo(46368.9323, 2);
       proj.years.forEach(y => {
         expect(y.cashReserveBalance).toBe(0);
         expect(y.cashReserveDraw).toBe(0);
@@ -5075,7 +5080,7 @@ describe('calculator.js core logic', () => {
   describe('Non-Qualified Deferred Compensation (NQDC) (runProjection)', () => {
     it('has no effect on any existing plan when disabled (fully backward compatible)', () => {
       const proj = runProjection(DEFAULT_INPUTS);
-      expect(proj.endingBalance).toBeCloseTo(37633.6111, 2);
+      expect(proj.endingBalance).toBeCloseTo(46368.9323, 2);
       proj.years.forEach(y => {
         expect(y.nqdcBalance1).toBe(0);
         expect(y.nqdcBalance2).toBe(0);

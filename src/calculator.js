@@ -4148,11 +4148,12 @@ export const AMT_PHASEOUT_RATE = 0.5; // OBBBA raised this from 0.25
 // written over the old one, so a plan still in the earlier year keeps
 // pricing that year on its own published figures.
 //
-// Not here, because they are not keyed by tax year yet: the IRMAA tables
-// (CMS), the contribution, HSA and QCD limits (they index at the general
-// inflation rate), the Social Security figures (SS_ANNOUNCED) and the ACA
-// tables. The unindexed statutory figures (NIIT, the Social Security
-// thresholds, the senior deduction) are never here.
+// Not here, because they have tables of their own: the Medicare figures
+// (MEDICARE_TABLES, CMS), the contribution, HSA and QCD limits
+// (CONTRIBUTION_LIMIT_TABLES; they index at the general inflation rate),
+// the Social Security figures (SS_ANNOUNCED) and the ACA tables. The
+// unindexed statutory figures (NIIT, the Social Security thresholds, the
+// senior deduction) are never here.
 //
 // Shape of a table:
 //   brackets[status]            ordinary brackets, { limit, rate } rows
@@ -6072,23 +6073,96 @@ export function getRMDDivisor(age, spouseAge = null) {
   return divisorTable[age] || 0;
 }
 
-// 2026 Medicare Part B IRMAA brackets & total monthly premiums.
-// Source: CMS "2026 Medicare Parts A & B Premiums and Deductibles" fact sheet
-// (cms.gov/newsroom/fact-sheets/2026-medicare-parts-b-premiums-deductibles).
-// NOTE: IRMAA is based on MAGI from two years prior (2024 MAGI determines
-// 2026 premiums). This function prices whatever MAGI it is handed against
+// Medicare Part B, Part D and IRMAA, one table per premium year, the way
+// FEDERAL_TAX_TABLES keeps the income-tax figures (changelog 519). A
+// projection year reads the newest table at or before it (medicareTableYear)
+// and carries it from that table's year: the thresholds by the bracket
+// inflation since then (the top tier by its own statutory rule), the Part
+// B and Part D premiums by their own rates since then. A published year is
+// therefore exact; a year after the newest table is that table carried
+// forward. A new year's figures are ADDED as a new key; the earlier year's
+// entry is never edited, so a plan still in 2026 keeps pricing 2026 on the
+// real 2026 figures after the January switch.
+//
+// Sources: CMS "<year> Medicare Parts A & B Premiums and Deductibles" fact
+// sheet (mid-November; the Part B premium, deductible and the IRMAA tiers
+// for Part B and Part D) and CMS's late-July Part D announcement (the base
+// beneficiary premium). The Part B deductible is recorded, not charged: the
+// user's Medicare supplement and out-of-pocket line covers it.
+//
+// NOTE: IRMAA is based on MAGI from two years prior (2025 MAGI determines
+// 2027 premiums). calculateIRMAA prices whatever MAGI it is handed against
 // the thresholds it is handed; runProjection passes it the two-years-prior
 // MAGI (changelog 121) while other callers may pass a current-year figure.
 //
-// Exported as named constants (rather than inlined only in calculateIRMAA)
-// so TaxEstateTab.jsx's bracket-visualizer chart can derive its IRMAA tier
-// thresholds from these same numbers instead of keeping its own hardcoded
-// copy — that duplication caused real drift bugs earlier (see #15 in the
-// project's fix history). One place to update per year now, not two.
-export const IRMAA_STANDARD_PREMIUM = 202.90;
-export const IRMAA_TIER_PREMIUMS = [284.10, 405.80, 527.50, 649.20, 689.90];
-export const IRMAA_THRESHOLDS_MFJ = [218000, 274000, 342000, 410000, 750000];
-export const IRMAA_THRESHOLDS_SINGLE = [109000, 137000, 171000, 205000, 500000];
+// Shape of a table:
+//   partBStandardPremium   monthly, no surcharge
+//   partBDeductible        annual (recorded only)
+//   partBTierPremiums      monthly TOTAL Part B premium at each of the five tiers
+//   thresholdsMFJ/Single   the five MAGI floors (> the first four, >= the top)
+//   thresholdsMFSTogether  MFS while living together: three brackets, see below
+//   partDBasePremium       monthly national base beneficiary premium
+//   partDSurcharges        monthly Part D IRMAA at each of the five tiers
+export const MEDICARE_TABLES = Object.freeze({
+  2026: Object.freeze({
+    year: 2026,
+    partBStandardPremium: 202.90,
+    partBDeductible: 283,
+    partBTierPremiums: Object.freeze([284.10, 405.80, 527.50, 649.20, 689.90]),
+    thresholdsMFJ: Object.freeze([218000, 274000, 342000, 410000, 750000]),
+    thresholdsSingle: Object.freeze([109000, 137000, 171000, 205000, 500000]),
+    thresholdsMFSTogether: Object.freeze([Infinity, Infinity, Infinity, 109000, 391000]),
+    partDBasePremium: 38.99,
+    partDSurcharges: Object.freeze([14.50, 37.50, 60.40, 83.30, 91.00]),
+  }),
+  // CMS fact sheet of November 17, 2026 (Part B $209.40, deductible $292,
+  // tiers above $112,000 / $224,000 ... $212,000 / $424,000, top at or
+  // above $500,000 / $750,000, still frozen by statute; MFS together
+  // $670.00 above $112,000 and $711.80 at or above $388,000 = $500,000 -
+  // $112,000) and the July 28, 2026 Part D announcement ($41.33).
+  2027: Object.freeze({
+    year: 2027,
+    partBStandardPremium: 209.40,
+    partBDeductible: 292,
+    partBTierPremiums: Object.freeze([293.10, 418.80, 544.40, 670.00, 711.80]),
+    thresholdsMFJ: Object.freeze([224000, 282000, 354000, 424000, 750000]),
+    thresholdsSingle: Object.freeze([112000, 141000, 177000, 212000, 500000]),
+    thresholdsMFSTogether: Object.freeze([Infinity, Infinity, Infinity, 112000, 388000]),
+    partDBasePremium: 41.33,
+    partDSurcharges: Object.freeze([15.40, 39.70, 64.00, 88.30, 96.40]),
+  }),
+});
+
+export const MEDICARE_TABLE_YEARS = Object.freeze(Object.keys(MEDICARE_TABLES).map(Number).sort((a, b) => a - b));
+export const MEDICARE_LATEST_TABLE_YEAR = MEDICARE_TABLE_YEARS[MEDICARE_TABLE_YEARS.length - 1];
+
+// The table year a projection year reads: the newest table at or before
+// it. A year before the oldest table reads the oldest (carried back).
+export function medicareTableYear(year) {
+  const y = Number(year);
+  let pick = MEDICARE_TABLE_YEARS[0];
+  if (!Number.isFinite(y)) return TAX_YEAR in MEDICARE_TABLES ? TAX_YEAR : pick;
+  for (const t of MEDICARE_TABLE_YEARS) if (t <= y) pick = t;
+  return pick;
+}
+export function medicareTableFor(year) {
+  return MEDICARE_TABLES[medicareTableYear(year)];
+}
+
+// The TAX_YEAR table, which every caller that passes no table reads: a
+// bare inflation factor still means "the TAX_YEAR figures times this
+// factor", exactly what it meant before the tables were keyed by year.
+const MEDICARE_CURRENT = MEDICARE_TABLES[TAX_YEAR in MEDICARE_TABLES ? TAX_YEAR : MEDICARE_TABLE_YEARS[0]];
+
+// The TAX_YEAR figures under their long-standing names. Exported (rather
+// than inlined only in calculateIRMAA) so TaxEstateTab.jsx's
+// bracket-visualizer chart, the How-figured copy and the tests read the
+// same numbers instead of keeping their own copy -- that duplication caused
+// real drift bugs earlier (see #15 in the project's fix history).
+export const IRMAA_STANDARD_PREMIUM = MEDICARE_CURRENT.partBStandardPremium;
+export const IRMAA_TIER_PREMIUMS = MEDICARE_CURRENT.partBTierPremiums;
+export const IRMAA_THRESHOLDS_MFJ = MEDICARE_CURRENT.thresholdsMFJ;
+export const IRMAA_THRESHOLDS_SINGLE = MEDICARE_CURRENT.thresholdsSingle;
 // MFS while living together is the one schedule with a genuinely different
 // SHAPE rather than different numbers: three brackets instead of six, and
 // crossing the first one jumps straight to the second-highest premium.
@@ -6096,7 +6170,7 @@ export const IRMAA_THRESHOLDS_SINGLE = [109000, 137000, 171000, 205000, 500000];
 // (2026 Medicare Part B release). The unused tiers are Infinity so the
 // highest-to-lowest walk in calculateIRMAA lands correctly with no special
 // casing. Living apart all year is treated as Single, which is the rule.
-export const IRMAA_THRESHOLDS_MFS_TOGETHER = [Infinity, Infinity, Infinity, 109000, 391000];
+export const IRMAA_THRESHOLDS_MFS_TOGETHER = MEDICARE_CURRENT.thresholdsMFSTogether;
 
 // partBInflationFactor defaults to 1 (no growth) so existing callers that
 // don't pass it keep getting the flat 2026 premium schedule, unchanged.
@@ -6525,12 +6599,14 @@ export function computeSpendingBridge(inputs, residual) {
   };
 }
 
-export function irmaaThresholdsFor(status, mfsLivedWithSpouse = true) {
-  if (status === 'MFJ') return IRMAA_THRESHOLDS_MFJ;
+// `table` is the year's MEDICARE_TABLES entry; without one, the TAX_YEAR
+// table (the figures every caller read before the tables were keyed).
+export function irmaaThresholdsFor(status, mfsLivedWithSpouse = true, table = MEDICARE_CURRENT) {
+  if (status === 'MFJ') return table.thresholdsMFJ;
   // Separate filers who lived apart for the entire year use the ordinary
   // single-filer schedule; only living together triggers the compressed one.
-  if (status === 'MFS' && mfsLivedWithSpouse) return IRMAA_THRESHOLDS_MFS_TOGETHER;
-  return IRMAA_THRESHOLDS_SINGLE;
+  if (status === 'MFS' && mfsLivedWithSpouse) return table.thresholdsMFSTogether;
+  return table.thresholdsSingle;
 }
 
 
@@ -6554,13 +6630,13 @@ export function irmaaThresholdsFor(status, mfsLivedWithSpouse = true) {
 // -- that keeps every existing caller and test on the old behavior.
 export const IRMAA_TOP_TIER_FREEZE_THROUGH_YEAR = 2027;
 
-export function irmaaScaledThresholds(status, mfsLivedWithSpouse, thresholdInflationFactor, topTierInflationFactor = null) {
-  const base = irmaaThresholdsFor(status, mfsLivedWithSpouse);
+export function irmaaScaledThresholds(status, mfsLivedWithSpouse, thresholdInflationFactor, topTierInflationFactor = null, table = MEDICARE_CURRENT) {
+  const base = irmaaThresholdsFor(status, mfsLivedWithSpouse, table);
   const scaled = base.map(t => t * thresholdInflationFactor);
   if (status === 'MFS' && mfsLivedWithSpouse) {
     const topFactor = topTierInflationFactor !== null ? topTierInflationFactor : thresholdInflationFactor;
     const lower = scaled[3];
-    scaled[4] = Math.max(lower, IRMAA_THRESHOLDS_SINGLE[4] * topFactor - lower);
+    scaled[4] = Math.max(lower, table.thresholdsSingle[4] * topFactor - lower);
     return scaled;
   }
   if (topTierInflationFactor !== null) {
@@ -6612,54 +6688,56 @@ export function irmaaTierReached(magi, thresholds, i) {
   return i === thresholds.length - 1 ? magi >= thresholds[i] : magi > thresholds[i];
 }
 
-export function calculateIRMAA(magi, status, membersOver65, partBInflationFactor = 1, thresholdInflationFactor = 1, mfsLivedWithSpouse = true, topTierInflationFactor = null) {
+// `table` (the year's MEDICARE_TABLES entry) defaults to the TAX_YEAR
+// table, so a caller that only knows a factor is unchanged; the projection
+// passes the year's own table with factors measured from that table's year.
+export function calculateIRMAA(magi, status, membersOver65, partBInflationFactor = 1, thresholdInflationFactor = 1, mfsLivedWithSpouse = true, topTierInflationFactor = null, table = MEDICARE_CURRENT) {
   if (membersOver65 <= 0) return 0;
-  const thresholds = irmaaScaledThresholds(status, mfsLivedWithSpouse, thresholdInflationFactor, topTierInflationFactor);
+  const thresholds = irmaaScaledThresholds(status, mfsLivedWithSpouse, thresholdInflationFactor, topTierInflationFactor, table);
 
-  let premium = IRMAA_STANDARD_PREMIUM;
+  let premium = table.partBStandardPremium;
   // Walk tiers highest-to-lowest so the first (largest) threshold crossed wins.
   // CMS words every tier as "greater than" its floor except the top one,
   // which is "greater than or equal to" ($500,000 / $750,000 / $391,000).
   for (let i = thresholds.length - 1; i >= 0; i--) {
     if (irmaaTierReached(magi, thresholds, i)) {
-      premium = IRMAA_TIER_PREMIUMS[i];
+      premium = table.partBTierPremiums[i];
       break;
     }
   }
   return premium * partBInflationFactor * 12 * membersOver65;
 }
 
-// 2026 Medicare Part D national base premium & IRMAA surcharges. Source:
-// SSA POMS Part D IRMAA table, via Kiplinger's "Medicare Premiums 2026:
-// IRMAA Brackets and Surcharges for Parts B and D" (kiplinger.com).
-// Uses the SAME income thresholds as Part B (IRMAA_THRESHOLDS_MFJ/SINGLE)
-// -- SSA applies one combined MAGI test to determine both Part B and Part D
-// surcharge tiers simultaneously, they just have different dollar amounts
-// at each tier. Unlike Part B (a single CMS-set national premium), actual
-// Part D premiums vary by the specific plan someone enrolls in -- this
-// models the national base beneficiary premium as a stand-in, since this
-// app doesn't track a specific Part D plan choice.
-// $38.99 for 2026 (CMS, "Annual Release of Part D National Average Bid
-// Amount and Other Part C & D Bid Information," July 28, 2025 -- audit
-// Q-6, changelog 124; $34.50 was the 2024 figure).
-export const PART_D_BASE_PREMIUM = 38.99;
-export const PART_D_IRMAA_SURCHARGES = [14.50, 37.50, 60.40, 83.30, 91.00];
+// Medicare Part D national base premium & IRMAA surcharges, the TAX_YEAR
+// figures from MEDICARE_TABLES (the 2027 surcharges are on the same CMS
+// fact sheet as Part B's; the 2026 ones came from the SSA POMS Part D IRMAA
+// table). Part D uses the SAME income thresholds as Part B -- SSA applies
+// one combined MAGI test to determine both Part B and Part D surcharge
+// tiers simultaneously, they just have different dollar amounts at each
+// tier. Unlike Part B (a single CMS-set national premium), actual Part D
+// premiums vary by the specific plan someone enrolls in -- this models the
+// national base beneficiary premium as a stand-in, since this app doesn't
+// track a specific Part D plan choice. ($38.99 for 2026 per CMS's July 28,
+// 2025 announcement -- audit Q-6, changelog 124; $34.50 was the 2024
+// figure; $41.33 for 2027 per the July 28, 2026 announcement.)
+export const PART_D_BASE_PREMIUM = MEDICARE_CURRENT.partDBasePremium;
+export const PART_D_IRMAA_SURCHARGES = MEDICARE_CURRENT.partDSurcharges;
 
 // partDInflationFactor defaults to 1 (no growth), same convention as
 // calculateIRMAA's partBInflationFactor above. thresholdInflationFactor is
 // the same concept as calculateIRMAA's -- see its comment above.
-export function calculateMedicarePartD(magi, status, membersOver65, partDInflationFactor = 1, thresholdInflationFactor = 1, mfsLivedWithSpouse = true, topTierInflationFactor = null) {
+export function calculateMedicarePartD(magi, status, membersOver65, partDInflationFactor = 1, thresholdInflationFactor = 1, mfsLivedWithSpouse = true, topTierInflationFactor = null, table = MEDICARE_CURRENT) {
   if (membersOver65 <= 0) return 0;
-  const thresholds = irmaaScaledThresholds(status, mfsLivedWithSpouse, thresholdInflationFactor, topTierInflationFactor);
+  const thresholds = irmaaScaledThresholds(status, mfsLivedWithSpouse, thresholdInflationFactor, topTierInflationFactor, table);
 
   let surcharge = 0;
   for (let i = thresholds.length - 1; i >= 0; i--) {
     if (irmaaTierReached(magi, thresholds, i)) {
-      surcharge = PART_D_IRMAA_SURCHARGES[i];
+      surcharge = table.partDSurcharges[i];
       break;
     }
   }
-  return (PART_D_BASE_PREMIUM + surcharge) * partDInflationFactor * 12 * membersOver65;
+  return (table.partDBasePremium + surcharge) * partDInflationFactor * 12 * membersOver65;
 }
 
 // Social Security benefit as a fraction of PIA for a given claiming age,
@@ -9315,6 +9393,26 @@ function runProjectionCore(inputs, monteCarloReturnOverride, monteCarloInflation
     const partDRate = inputs.medicarePartDInflationRate !== undefined ? inputs.medicarePartDInflationRate : inputs.inflationRate;
     const partBInflFactor = granularFactor('partBInflFactor', partBRate, vintageShift(partBRate));
     const partDInflFactor = granularFactor('partDInflFactor', partDRate, vintageShift(partDRate));
+    // This year's Medicare table (MEDICARE_TABLES, changelog 519): the
+    // newest published table at or before this year, its premiums carried
+    // by this path's Part B and Part D inflation since that table's year.
+    // The TAX_YEAR table is carried by the factors above, as before; a
+    // later table's year is exact (factor 1) and after it the carry is this
+    // path's factor now over its factor then, so a published year is exact
+    // in every run and a table's own year reads as published.
+    const medicareTblYear = medicareTableYear(year);
+    const medicareTbl = MEDICARE_TABLES[medicareTblYear];
+    const medicareFactorSince = (fieldName, fullFactor, rate) => {
+      if (medicareTblYear === TAX_YEAR) return fullFactor;
+      if (medicareTblYear === year) return 1;
+      const fromRow = medicareTblYear >= startYear && medicareTblYear < year ? years[medicareTblYear - startYear] : null;
+      const atFrom = fromRow && fromRow[fieldName] !== undefined
+        ? fromRow[fieldName]
+        : Math.pow(1 + (rate || 0) / 100, medicareTblYear - TAX_YEAR);
+      return fullFactor / atFrom;
+    };
+    const partBTableFactor = medicareFactorSince('partBInflFactor', partBInflFactor, partBRate);
+    const partDTableFactor = medicareFactorSince('partDInflFactor', partDInflFactor, partDRate);
     // A life event's Inflation Category (Plan > Life Events). Amounts are
     // entered in plan-start dollars: General grows with inflationRate,
     // Housing with housingInflationRate, Medical with the medical factor
@@ -11578,15 +11676,16 @@ function runProjectionCore(inputs, monteCarloReturnOverride, monteCarloInflation
         const onMedicareIn2 = (alive1In2 && (age1 + 2) >= 65 && !deferredIn2(1) ? 1 : 0)
           + (alive2In2 && (age2 + 2) >= 65 && !deferredIn2(2) ? 1 : 0);
         if (onMedicareIn2 > 0) {
+          // Year+2's own Medicare table (MEDICARE_TABLES), carried from its
+          // year: the path so far, then two more years at the planned rate.
+          const gIn2 = 1 + inputs.taxBracketInflationRate / 100;
+          const sinceIn2 = (fromYear) => (fromYear >= year ? Math.pow(gIn2, year + 2 - fromYear) : bracketFactorSince(fromYear) * gIn2 * gIn2);
+          const tblYearIn2 = medicareTableYear(year + 2);
           const factorIn2 = inputs.irmaaFreezeEnabled
             ? 1
-            : taxBracketInflationFactor * Math.pow(1 + inputs.taxBracketInflationRate / 100, 2);
-          // From the freeze to year+2: the path so far, then two more
-          // years at the planned rate.
-          const gIn2 = 1 + inputs.taxBracketInflationRate / 100;
-          const topIn2 = inputs.irmaaFreezeEnabled ? 1 : irmaaTopTierFactor(year + 2, factorIn2, TAX_YEAR,
-            (fromYear) => (fromYear >= year ? Math.pow(gIn2, year + 2 - fromYear) : bracketFactorSince(fromYear) * gIn2 * gIn2));
-          const tiersIn2 = irmaaScaledThresholds(currentStatus, inputs.mfsLivedWithSpouse, factorIn2, topIn2);
+            : tblYearIn2 === TAX_YEAR ? taxBracketInflationFactor * gIn2 * gIn2 : sinceIn2(tblYearIn2);
+          const topIn2 = inputs.irmaaFreezeEnabled ? 1 : irmaaTopTierFactor(year + 2, factorIn2, tblYearIn2, sinceIn2);
+          const tiersIn2 = irmaaScaledThresholds(currentStatus, inputs.mfsLivedWithSpouse, factorIn2, topIn2, MEDICARE_TABLES[tblYearIn2]);
           const tierIdx = Math.max(0, Math.min(tiersIn2.length - 1, Math.floor(inputs.rothConversionIrmaaTier)));
           // MFS prices each spouse on their own share of the MAGI (see
           // priceIrmaa), so the household figure can reach the tier line
@@ -11939,7 +12038,15 @@ function runProjectionCore(inputs, monteCarloReturnOverride, monteCarloInflation
     // (CMS does adjust them for inflation in reality) unless irmaaFreezeEnabled
     // is on, in which case they stay flat at their 2026 dollar levels --
     // see the irmaaFreezeEnabled comment in DEFAULT_INPUTS.
-    const irmaaThresholdFactor = inputs.irmaaFreezeEnabled ? 1 : taxBracketInflationFactor;
+    // The thresholds are this year's Medicare table (medicareTbl, above)
+    // carried from that table's year by this path's bracket inflation since
+    // it, the way the federal tables are carried: the TAX_YEAR table by
+    // taxBracketInflationFactor itself, as before; a later table's own year
+    // exactly, and after it by the path's factor now over its factor then.
+    // With the freeze on, a year reads its table's published figures flat.
+    const irmaaThresholdFactor = inputs.irmaaFreezeEnabled
+      ? 1
+      : medicareTblYear === TAX_YEAR ? taxBracketInflationFactor : bracketFactorSince(medicareTblYear);
     // The BBA-2018 top tier ($500,000 single / $750,000 joint) is frozen in
     // statute through 2027 and indexes only from 2028 -- see the
     // irmaaScaledThresholds comment. This is CURRENT LAW, not the
@@ -11949,9 +12056,10 @@ function runProjectionCore(inputs, monteCarloReturnOverride, monteCarloInflation
     // index them while the top one correctly stays put until 2028. From
     // 2028 it indexes by this path's own bracket inflation since 2027, so
     // inflation sampled or replayed in the frozen years never reaches it.
+    // The table's year is the base the threshold factor is measured from.
     const irmaaTopFactor = inputs.irmaaFreezeEnabled
       ? 1
-      : irmaaTopTierFactor(year, taxBracketInflationFactor, TAX_YEAR, bracketFactorSince);
+      : irmaaTopTierFactor(year, irmaaThresholdFactor, medicareTblYear, bracketFactorSince);
     // Two-year lookback (changelog 121; SSA "Medicare Premiums: Rules for
     // Higher-Income Beneficiaries"): this year's tier comes from the MAGI
     // and filing status of the return filed two years ago, priced against
@@ -11970,8 +12078,8 @@ function runProjectionCore(inputs, monteCarloReturnOverride, monteCarloInflation
     const onMedicare1 = !partBDroppedAbroad && spouse1Alive && age1 >= 65 && !medicareDeferred1;
     const onMedicare2 = !partBDroppedAbroad && spouse2Alive && age2 >= 65 && !medicareDeferred2;
     const priceIrmaaReturn = (magi, status, members) => ({
-      partB: calculateIRMAA(magi, status, members, partBInflFactor, irmaaThresholdFactor, inputs.mfsLivedWithSpouse, irmaaTopFactor),
-      partD: calculateMedicarePartD(magi, status, members, partDInflFactor, irmaaThresholdFactor, inputs.mfsLivedWithSpouse, irmaaTopFactor),
+      partB: calculateIRMAA(magi, status, members, partBTableFactor, irmaaThresholdFactor, inputs.mfsLivedWithSpouse, irmaaTopFactor, medicareTbl),
+      partD: calculateMedicarePartD(magi, status, members, partDTableFactor, irmaaThresholdFactor, inputs.mfsLivedWithSpouse, irmaaTopFactor, medicareTbl),
     });
     const priceIrmaa = (magi, status) => {
       if (status !== 'MFS' || !inputs.spouse2Enabled) return priceIrmaaReturn(magi, status, medicareMembers);
@@ -12032,7 +12140,7 @@ function runProjectionCore(inputs, monteCarloReturnOverride, monteCarloInflation
     const partBPenaltyYears = (medicareMembers > 0 && spouse1Alive && age1 >= 65 ? partBGapYears1 : 0)
       + (medicareMembers > 0 && spouse2Alive && age2 >= 65 ? partBGapYears2 : 0);
     const medicarePenalty = partBPenaltyYears > 0
-      ? partBPenaltyYears * 0.10 * IRMAA_STANDARD_PREMIUM * partBInflFactor * 12
+      ? partBPenaltyYears * 0.10 * medicareTbl.partBStandardPremium * partBTableFactor * 12
       : 0;
     let irmaaTrueUp = 0;
 
@@ -13497,6 +13605,10 @@ function runProjectionCore(inputs, monteCarloReturnOverride, monteCarloInflation
       partBCost,
       partDCost,
       irmaaTrueUp,
+      // Which year's Medicare table priced this year (MEDICARE_TABLES) and
+      // the factors that carried it from that table's year. The Tax &
+      // Estate bracket chart rebuilds the year's IRMAA lines from these.
+      medicareTableYear: medicareTblYear,
       irmaaThresholdFactor,
       irmaaTopTierFactor: irmaaTopFactor,
       // Which year's MAGI set this year's IRMAA tier (changelog 121):

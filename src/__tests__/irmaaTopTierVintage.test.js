@@ -5,7 +5,7 @@
 // 2030 top tier at $672,444 instead of $538,445.
 import { describe, it, expect } from 'vitest';
 import {
-  TAX_YEAR, DEFAULT_INPUTS, IRMAA_THRESHOLDS_SINGLE, IRMAA_TOP_TIER_FREEZE_THROUGH_YEAR,
+  TAX_YEAR, DEFAULT_INPUTS, IRMAA_THRESHOLDS_SINGLE, IRMAA_TOP_TIER_FREEZE_THROUGH_YEAR, MEDICARE_TABLES,
   irmaaTopTierFactor, irmaaScaledThresholds, runProjection,
 } from '../calculator';
 import { buildTaxVisualizerData } from '../utils/taxVisualizerData';
@@ -39,7 +39,8 @@ describe('IRMAA top tier indexing', () => {
     expect(at(2029).irmaaTier5).toBeCloseTo(525312.5, 2); // was $500,000
     expect(at(2030).irmaaTier5).toBeCloseTo(538445.3125, 2); // was $672,444
     // The single-filer schedule's other tiers ride the ordinary factor.
-    const scaled = irmaaScaledThresholds('Single', false, rows[1].irmaaThresholdFactor, irmaaTopTierFactor(2030, rows[1].irmaaThresholdFactor));
+    // The row's factor is measured from its own table's year (2027).
+    const scaled = irmaaScaledThresholds('Single', false, rows[1].irmaaThresholdFactor, irmaaTopTierFactor(2030, rows[1].irmaaThresholdFactor, rows[1].medicareTableYear), MEDICARE_TABLES[rows[1].medicareTableYear]);
     expect(scaled[4]).toBeCloseTo(538445.3125, 2);
   });
 

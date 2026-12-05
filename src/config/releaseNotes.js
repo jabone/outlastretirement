@@ -23,6 +23,14 @@ export const RELEASE_NOTES_WEEKS = 6;
 
 export const RELEASE_WEEKS = [
   {
+    weekOf: '2026-11-30',
+    headline: 'Medicare\u2019s 2027 figures',
+    bullets: [
+      { title: 'Medicare\u2019s 2027 premiums and income steps, used from 2027 on', ids: [519],
+        text: 'From 2027 your plan uses the Part B premium ($209.40 a month), the Part D base premium ($41.33) and the income surcharge steps CMS published for 2027, instead of 2026 figures grown by inflation; later years grow from those. Your numbers will change a little for anyone on Medicare from 2027.' },
+    ],
+  },
+  {
     weekOf: '2026-11-23',
     headline: 'No false Offline badge',
     bullets: [
@@ -108,28 +116,6 @@ export const RELEASE_WEEKS = [
         text: 'A widow or widower whose own Social Security is larger now keeps it, and starts the survivor benefit only in the year it pays more, at the latest unreduced at full retirement age. Before, its reduction was fixed in the first year alone, so it could never overtake their own. Your numbers will change if your plan has such a survivor; their income can only go up.' },
     ],
   },
-  {
-    weekOf: '2026-10-19',
-    headline: 'Investment fees in every plan, and tax corrections from a second outside review',
-    bullets: [
-      { title: 'Investment fees, a balance to keep, market history from 1871, and more ways to compare', ids: [447, 448, 449, 451, 452, 453, 454, 459, 460],
-        text: 'Plans now pay investment fees: fund expenses, 0.10% a year by default, and an advisor fee, 0 by default, both at the top of Assumptions. They come off your balances each year after the return, as real fees do. Risk → What fees cost you shows your plan beside the same plan with a 1% advisor fee: the fees paid, what is left, how many historical starts last and the most you could safely spend. Your numbers will change: slightly lower, by the 0.10%. A new Keep at Least setting makes the success rate and the historical starts count a run as lasting only if your accounts never fall below an amount you choose. And the historical starts can begin in 1871, adding Robert Shiller’s record of the years before 1928. In Premium, the historical comparison adds two spending rules (percent of portfolio, and Bob Clyatt’s 95% rule) and runs your plan at 40% to 80% in stocks. And a plan can now carry three short answers, what it should maximize, what you won’t risk and what you would give up, which saved scenarios keep, the comparison shows and the printed report includes; a new lesson 7 on the Learn page shows how to use them. Learn adds a lesson on when to start Social Security, and the home page links three lessons by the question each answers; the menu now calls them Lessons.' },
-      { title: 'No more phantom alternative minimum tax for households that itemize', ids: [433],
-        text: 'Since itemized deductions arrived on October 17, every household that itemized was charged an alternative minimum tax the law does not impose — $8,000 to $23,000 a year — because the whole itemized total was added back where the law adds back only the state and local tax line. Your numbers will change if your plan itemizes: federal tax falls by that amount, and the optimizers may change their recommendations.' },
-      { title: 'Itemizing with health costs, and Roth conversions that pay what the bracket owes', ids: [434, 435, 436],
-        text: 'The year’s starting tax was priced on the medical deduction before the HSA draw, the ACA credit and Medicare premiums were known, and the rest of the year on the final figure, so the difference was lost: a household whose HSA paid the bridge premium was under-taxed by 70%. The base is priced once, on the final figure, and a fill-to-bracket conversion is sized with medical costs in view. A Pre-Tax First plan converting to the top of a bracket also paid up to 40% more federal tax than the ceiling owes, because each trim of the conversion was priced before the tax it saved came off the draw; it now pays what the income owes and converts the room that frees. And when ACA Subsidy Protection converted enough to lift a year over the poverty line, the premium credit was priced on the income before the conversion, so it came out at $0; it is priced on the lifted income. Your numbers will change if your plan itemizes with any of those costs, or converts to a bracket top.' },
-      { title: 'The optimizers no longer reward a Pre-Tax bequest to charity', ids: [438],
-        text: 'Net to heirs after every tax priced the whole Pre-Tax balance rather than the heirs’ share after a charitable bequest, so giving $1,000,000 of Pre-Tax money to charity made a strategy rank higher; and it left out the heirs’ state income tax. Rankings will change if your plan has a Pre-Tax bequest or heirs in a state with an income tax; your plan does not.' },
-      { title: 'Readiness cards count an annuity, a reverse mortgage and HSA draws; a charitable IRA distribution adds up', ids: [439, 440],
-        text: 'The paycheck and first-five-years cards left out a purchased annuity’s payout, a reverse mortgage’s and an HSA draw for a shortfall, showing a negative “other” line instead; they are named now, and a qualified charitable distribution is shown as given to charity from an IRA. A distribution made before required minimum distributions begin now appears in the Pre-Tax column, so Year by Year reconciles. Your numbers do not change.' },
-      { title: 'Dividends taxed closer to how they are paid, and the ACA cliff guarded by default', ids: [441, 442, 443],
-        text: 'The taxable account’s qualified-dividend share is weighted by what the stock and bond sides each yield (1.3% and 4.0% by default, both editable) rather than by the balance split, so a 60/40 account’s income is about a third qualified, not 60%. In Detailed Holdings (Premium), a REIT, covered-call or business-development fund left at Not Set now counts as ordinary income, and Mixed counts half. ACA Cliff Protection is on for new plans, and a Plan Feedback card appears when the marketplace premium the plan assumes is far under the benchmark for your ages. Your numbers will change if your plan has a taxable account on the default yield split.' },
-      { title: 'A third tax review: working survivors, life events in required-distribution years, and early Roth draws', ids: [457, 458],
-        text: 'A review of the whole tax engine against 2026 law found no high-severity errors and three corrections, now in. A working survivor’s Social Security now meets the earnings test — $1 withheld per $2 of wages over the allowance before full retirement age, with the withheld months credited back at full retirement age. A life event paid from Pre-Tax counts toward that year’s required minimum distribution, so the app no longer forces both. And the taxable part of an early Roth withdrawal counts toward the marketplace health credit’s income test, so a plan near the 400% line is not shown keeping a credit the IRS would take back. The Help card on that credit caught up with how the app now works it out, the bracket bars follow the repeal stress test, and the 2026 Social Security COLA is the announced 2.8%. Your numbers will change if your plan has a working survivor, a Pre-Tax life event in a required-distribution year, or early Roth withdrawals on marketplace coverage.' },
-      { title: 'Readable status pill, a tooltip that keeps the button’s name, and no by-hand production deploy, checked library files', ids: [437, 444, 445, 446, 450, 455, 456],
-        text: 'The sidebar’s plan-status pill meets the contrast standard in the light theme; the Mark as current button is named by its own words to a screen reader; the site is deployed only by the public repository’s workflow after its checks pass; and a Premium module’s supporting library files, such as the PDF reader, run only after their fingerprint matches the signed module, so the module server can no longer run code on the page directly (Premium). How the math works now prints cleanly from a Print button, and the app’s footer links the privacy policy. Email to us now goes to addresses on our own domain, such as hello@outlastretirement.com. Every CSV export now says what it is and which dollars and assumptions it uses, the Monte Carlo range downloads as CSV, and any historical start opens in Year by Year. Setting up Live Pricing (Premium) now starts from a copy of our pricing Sheet, with the steps on the pricing script page and a narrated walkthrough.' },
-    ],
-  },
 ];
 
 // Older history, a quarter at a time. `through` is the last day the summary
@@ -137,16 +123,20 @@ export const RELEASE_WEEKS = [
 export const RELEASE_QUARTERS = [
   {
     quarter: '2026-Q4',
-    label: 'October 2026, first three weeks',
+    label: 'October 2026',
     from: '2026-10-01',
-    through: '2026-10-18',
-    headline: 'Every retirement since 1928, privacy you can check, the Learn lessons, and Premium as its own module',
+    through: '2026-10-25',
+    headline: 'Every retirement since 1928, privacy you can check, the Learn lessons, Premium as its own module, and investment fees',
     ids: [
       352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373,
       374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391,
       392, 393, 394, 395, 396, 397, 398, 399, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432,
+      // Week of October 19
+      433, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455, 456, 457, 458, 459, 460,
     ],
     bullets: [
+      { title: 'Investment fees in every plan, and tax corrections from a second outside review',
+        text: 'Plans pay fund expenses and an advisor fee, with a Risk page that shows what fees cost; a Keep at Least balance; market history back to 1871; and three short answers a plan carries about what it should maximize and what you won\u2019t risk. Corrections to the alternative minimum tax for itemizers, Roth conversions that pay what the bracket owes, the optimizers\u2019 treatment of a charitable bequest, dividend taxation, a working survivor\u2019s earnings test and early Roth draws on marketplace coverage.' },
       { title: 'Every retirement since 1928, and privacy you can check',
         text: 'Risk & Stress runs your plan through every real retirement start since 1928, guardrails show what they cost in spending, and every state uses its own 2026 rules. The site tells your browser to block connections anywhere but this site, a Verify it yourself page shows how to check, and analytics sends only the tab name.' },
       { title: 'The Learn lessons, and statements to reconcile against',

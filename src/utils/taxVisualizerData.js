@@ -5,6 +5,7 @@
 import {
   TAX_YEAR,
   FEDERAL_TAX_TABLES,
+  MEDICARE_TABLES,
   bracketsFor,
   irmaaScaledThresholds,
   irmaaTopTierFactor,
@@ -32,11 +33,16 @@ export function buildTaxVisualizerData(years, useRealDollars, { mfsLivedWithSpou
     // schedule does not have (MFS living together has two) is null, so no
     // line is drawn and no comparison can land on it.
     const irmaaFactor = y.irmaaThresholdFactor ?? inf;
+    // The year's own Medicare table (the row says which one it read, and
+    // its threshold factor is measured from that table's year); a row from
+    // before the tables were keyed by year reads the TAX_YEAR table.
+    const medicareTableYear = MEDICARE_TABLES[y.medicareTableYear] ? y.medicareTableYear : TAX_YEAR;
+    const medicareTable = MEDICARE_TABLES[medicareTableYear];
     // The row's own top-tier factor when it has one (it follows the path's
     // inflation since the freeze ended); an older row recovers it.
     const topFactor = Number.isFinite(y.irmaaTopTierFactor) ? y.irmaaTopTierFactor
-      : irmaaFactor === 1 ? 1 : irmaaTopTierFactor(y.year, irmaaFactor, TAX_YEAR);
-    const irmaaLines = irmaaScaledThresholds(status, mfsLivedWithSpouse, irmaaFactor, topFactor)
+      : irmaaFactor === 1 ? 1 : irmaaTopTierFactor(y.year, irmaaFactor, medicareTableYear);
+    const irmaaLines = irmaaScaledThresholds(status, mfsLivedWithSpouse, irmaaFactor, topFactor, medicareTable)
       .map((t) => (Number.isFinite(t) ? t / (useRealDollars ? yearFactor(y) : 1) : null));
     // The rows are already in the display basis (today's or future
     // dollars). The bracket and IRMAA thresholds below are built in the
@@ -173,6 +179,7 @@ export function buildTaxVisualizerData(years, useRealDollars, { mfsLivedWithSpou
       // The federal table the lines are drawn from (with bracketScale, what
       // the Filing Detail's bars are drawn against).
       federalTaxYear: FEDERAL_TAX_TABLES[y.federalTaxYear] ? y.federalTaxYear : TAX_YEAR,
+      medicareTableYear,
       // The scale the drawn lines use: the factor from the year's federal
       // table over the display divisor. The Filing Detail's bracket bars
       // fill against this so they match the lines and the (converted)

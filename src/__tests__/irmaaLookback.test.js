@@ -6,13 +6,15 @@
 import { describe, it, expect } from 'vitest';
 import {
   runProjection, DEFAULT_INPUTS,
-  IRMAA_STANDARD_PREMIUM, IRMAA_TIER_PREMIUMS, IRMAA_THRESHOLDS_SINGLE,
+  IRMAA_STANDARD_PREMIUM, MEDICARE_TABLES,
 } from '../calculator';
 import { assertKnownInputKeys } from './knownInputKeys';
 
 // Single, 63 in 2026, $300,000 salary until retiring at 65 (2028), then
 // living on a pension small enough to sit in the standard-premium band.
-// Nothing is inflated so the 2026 thresholds apply in every year.
+// Nothing is inflated, so each year reads its Medicare table flat; this
+// household reaches 65 in 2028, which reads the published 2027 table
+// (MEDICARE_TABLES, changelog 519).
 const highEarner = {
   ...DEFAULT_INPUTS,
   planYear: 2026, spouse2Enabled: false, filingStatus: 'Single',
@@ -31,6 +33,7 @@ const highEarner = {
 };
 assertKnownInputKeys(highEarner);
 
+const T27 = MEDICARE_TABLES[2027];
 const rowAt = (res, age) => res.years.find(y => y.age1 === age);
 const monthly = (row) => row.partBCost / 12;
 
@@ -42,14 +45,14 @@ describe('IRMAA two-year lookback (changelog 121, audit Q-4a)', () => {
     const at67 = rowAt(res, 67);
     // Age 63 and 64 MAGI = $300,000 salary -> above the $205,000 tier line.
     expect(at65.irmaaBasisSource).toBe('lookback');
-    expect(at65.irmaaBasisMagi).toBeGreaterThan(IRMAA_THRESHOLDS_SINGLE[3]);
-    expect(monthly(at65)).toBeCloseTo(IRMAA_TIER_PREMIUMS[3], 2);
-    expect(monthly(at66)).toBeCloseTo(IRMAA_TIER_PREMIUMS[3], 2);
+    expect(at65.irmaaBasisMagi).toBeGreaterThan(T27.thresholdsSingle[3]);
+    expect(monthly(at65)).toBeCloseTo(T27.partBTierPremiums[3], 2);
+    expect(monthly(at66)).toBeCloseTo(T27.partBTierPremiums[3], 2);
     // Age 65 MAGI is the $40,000 pension plus whatever the plan drew; the
     // first year priced off it is 67.
     expect(at67.irmaaBasisSource).toBe('lookback');
-    expect(at67.irmaaBasisMagi).toBeLessThan(IRMAA_THRESHOLDS_SINGLE[0]);
-    expect(monthly(at67)).toBeCloseTo(IRMAA_STANDARD_PREMIUM, 2);
+    expect(at67.irmaaBasisMagi).toBeLessThan(T27.thresholdsSingle[0]);
+    expect(monthly(at67)).toBeCloseTo(T27.partBStandardPremium, 2);
   });
 
   it('records each year\'s own MAGI separately from the MAGI that set its tier', () => {
@@ -72,7 +75,7 @@ describe('IRMAA two-year lookback (changelog 121, audit Q-4a)', () => {
     const at65 = rowAt(res, 65);
     const at66 = rowAt(res, 66);
     expect(at65.irmaaBasisSource).toBe('appeal');
-    expect(monthly(at65)).toBeCloseTo(IRMAA_STANDARD_PREMIUM, 2);
+    expect(monthly(at65)).toBeCloseTo(T27.partBStandardPremium, 2);
     expect(at66.irmaaBasisSource).toBe('appeal');
     // By 67 the lookback year (65) is already post-retirement, so the
     // appeal is no longer needed and the ordinary rule resumes.
@@ -89,7 +92,7 @@ describe('IRMAA two-year lookback (changelog 121, audit Q-4a)', () => {
   it('the lookback is worth two years of the fourth-tier surcharge to this household', () => {
     const withLookback = runProjection(highEarner);
     const withAppeal = runProjection({ ...highEarner, irmaaLifeChangeAppealEnabled: true });
-    const perYear = (IRMAA_TIER_PREMIUMS[3] - IRMAA_STANDARD_PREMIUM) * 12;
+    const perYear = (T27.partBTierPremiums[3] - T27.partBStandardPremium) * 12;
     const partBDelta = [65, 66].reduce((s, a) => s + rowAt(withLookback, a).partBCost - rowAt(withAppeal, a).partBCost, 0);
     expect(partBDelta).toBeCloseTo(perYear * 2, 2);
     expect(withLookback.totalIRMAAPaid).toBeGreaterThan(withAppeal.totalIRMAAPaid);

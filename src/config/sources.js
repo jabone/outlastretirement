@@ -262,6 +262,16 @@ export const SOURCES = [
     expect: ['38.99'],
   },
   {
+    id: 'part-d-base-premium-2027',
+    label: 'Medicare Part D national base beneficiary premium for 2027',
+    drives: 'The Part D half of the Medicare cost for every household member 65+ in 2027 and later years ($41.33 a month in 2027 before any surcharge; later years grow from it).',
+    publisher: 'CMS (Medicare Part D 2027 National Average Monthly Bid Amount Information, July 28 2026)',
+    url: 'https://www.cms.gov/newsroom/fact-sheets/medicare-part-d-2027-national-average-monthly-bid-amount-information',
+    verified: '2026-12-04',
+    note: 'Fetched and confirmed 2026-12-04: "For 2027, the base beneficiary premium will be $41.33" (national average monthly bid amount $296.05). The 2025 and 2026 premium-stabilization demonstration ends with 2026.',
+    expect: ['41.33'],
+  },
+  {
     id: 'wa-estate-tax',
     label: 'Washington estate tax rate table',
     drives: "The Washington row of the state estate-tax table in the Estate Legacy Planner: the graduated 10%-20% table on the estate above the $3,000,000 exclusion, for deaths on or after July 1, 2026.",
@@ -623,6 +633,16 @@ export const SOURCES = [
     verified: '2026-09-30',
     note: 'Fetched and confirmed 2026-09-30: standard premium $202.90; tiers above $109,000 / $218,000, $137,000 / $274,000, $171,000 / $342,000, $205,000 / $410,000, and at or above $500,000 / $750,000 (single / joint), with a total premium of $689.90 at the top; married filing separately $649.20 above $109,000 and $689.90 at or above $391,000.',
     expect: ['202.90', '109,000', '218,000', '750,000', '689.90', '391,000'],
+  },
+  {
+    id: 'medicare-irmaa-2027',
+    label: 'Medicare Part B premium and income-related surcharge tiers (2027)',
+    drives: 'The standard Part B premium, the five income tiers that raise it, and the Part D surcharge at each tier, for joint, single and separate returns, in 2027 and later years (later years grow from these).',
+    publisher: 'CMS (2027 Medicare Parts A & B Premiums and Deductibles fact sheet, November 17 2026)',
+    url: 'https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles',
+    verified: '2026-12-04',
+    note: 'Fetched and confirmed 2026-12-04: standard premium $209.40 (deductible $292); tiers above $112,000 / $224,000, $141,000 / $282,000, $177,000 / $354,000, $212,000 / $424,000, and at or above $500,000 / $750,000 (single / joint), with total premiums of $293.10, $418.80, $544.40, $670.00 and $711.80; married filing separately $670.00 above $112,000 and $711.80 at or above $388,000. Part D income-related amounts $15.40, $39.70, $64.00, $88.30 and $96.40 at the same tiers.',
+    expect: ['209.40', '112,000', '224,000', '750,000', '711.80', '388,000', '96.40'],
   },
   {
     id: 'premium-tax-credit',

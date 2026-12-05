@@ -1,7 +1,7 @@
 {
   "version": "cfe-full-backup-1",
   "schemaVersion": 4,
-  "timestamp": "2026-11-11T18:49:10.186Z",
+  "timestamp": "2026-12-05T05:32:52.454Z",
   "isDemoPlan": true,
   "activeInputs": {
     "spouse1Name": "Sam",
@@ -1038,14 +1038,14 @@
         "backdoorRothAnnualAmount": 7000
       },
       "metrics": {
-        "endingBalance": 8577246.34969314,
+        "endingBalance": 8591797.51549256,
         "isSuccessful": true,
-        "peakPortfolioWorth": 8577246.34969314,
+        "peakPortfolioWorth": 8591797.51549256,
         "successProbability": 100,
-        "oddsVersion": 505
+        "oddsVersion": 519
       },
       "planYearAtSave": 2026,
-      "savedAt": "2026-11-11T18:49:10.218Z",
+      "savedAt": "2026-12-05T05:32:52.479Z",
       "tag": "demo"
     },
     {
@@ -1567,14 +1567,14 @@
         "backdoorRothAnnualAmount": 7000
       },
       "metrics": {
-        "endingBalance": 11525424.873944946,
+        "endingBalance": 11540429.27230087,
         "isSuccessful": true,
-        "peakPortfolioWorth": 11525424.873944946,
+        "peakPortfolioWorth": 11540429.27230087,
         "successProbability": 100,
-        "oddsVersion": 505
+        "oddsVersion": 519
       },
       "planYearAtSave": 2026,
-      "savedAt": "2026-11-11T18:49:10.220Z",
+      "savedAt": "2026-12-05T05:32:52.482Z",
       "tag": "demo"
     },
     {
@@ -2096,14 +2096,14 @@
         "backdoorRothAnnualAmount": 7000
       },
       "metrics": {
-        "endingBalance": 11707219.275810447,
+        "endingBalance": 11744459.724651026,
         "isSuccessful": true,
-        "peakPortfolioWorth": 11707219.275810447,
+        "peakPortfolioWorth": 11744459.724651026,
         "successProbability": 100,
-        "oddsVersion": 505
+        "oddsVersion": 519
       },
       "planYearAtSave": 2026,
-      "savedAt": "2026-11-11T18:49:10.226Z",
+      "savedAt": "2026-12-05T05:32:52.489Z",
       "tag": "demo"
     },
     {
@@ -2625,14 +2625,14 @@
         "backdoorRothAnnualAmount": 7000
       },
       "metrics": {
-        "endingBalance": 16391880.173255716,
+        "endingBalance": 16417489.291729726,
         "isSuccessful": true,
-        "peakPortfolioWorth": 16391880.173255716,
+        "peakPortfolioWorth": 16417489.291729726,
         "successProbability": 100,
-        "oddsVersion": 505
+        "oddsVersion": 519
       },
       "planYearAtSave": 2026,
-      "savedAt": "2026-11-11T18:49:10.249Z",
+      "savedAt": "2026-12-05T05:32:52.497Z",
       "tag": "demo"
     },
     {
@@ -3154,14 +3154,14 @@
         "backdoorRothAnnualAmount": 7000
       },
       "metrics": {
-        "endingBalance": 17072589.955764037,
+        "endingBalance": 17098181.616729774,
         "isSuccessful": true,
-        "peakPortfolioWorth": 17072589.955764037,
+        "peakPortfolioWorth": 17098181.616729774,
         "successProbability": 100,
-        "oddsVersion": 505
+        "oddsVersion": 519
       },
       "planYearAtSave": 2026,
-      "savedAt": "2026-11-11T18:49:10.260Z",
+      "savedAt": "2026-12-05T05:32:52.507Z",
       "tag": "demo"
     },
     {
@@ -3683,14 +3683,14 @@
         "backdoorRothAnnualAmount": 7000
       },
       "metrics": {
-        "endingBalance": 12528880.630095107,
+        "endingBalance": 12545304.1170374,
         "isSuccessful": true,
-        "peakPortfolioWorth": 12528880.630095107,
+        "peakPortfolioWorth": 12545304.1170374,
         "successProbability": 100,
-        "oddsVersion": 505
+        "oddsVersion": 519
       },
       "planYearAtSave": 2026,
-      "savedAt": "2026-11-11T18:49:10.263Z",
+      "savedAt": "2026-12-05T05:32:52.512Z",
       "tag": "demo"
     },
     {
@@ -4212,14 +4212,14 @@
         "backdoorRothAnnualAmount": 7000
       },
       "metrics": {
-        "endingBalance": 12279709.040268306,
+        "endingBalance": 12316891.068918286,
         "isSuccessful": true,
-        "peakPortfolioWorth": 12279709.040268306,
+        "peakPortfolioWorth": 12316891.068918286,
         "successProbability": 100,
-        "oddsVersion": 505
+        "oddsVersion": 519
       },
       "planYearAtSave": 2026,
-      "savedAt": "2026-11-11T18:49:10.267Z",
+      "savedAt": "2026-12-05T05:32:52.517Z",
       "tag": "demo"
     },
     {
@@ -4745,10 +4745,10 @@
         "isSuccessful": false,
         "peakPortfolioWorth": 2661763.622488751,
         "successProbability": 48.6,
-        "oddsVersion": 505
+        "oddsVersion": 519
       },
       "planYearAtSave": 2026,
-      "savedAt": "2026-11-11T18:49:10.275Z",
+      "savedAt": "2026-12-05T05:32:52.529Z",
       "tag": "demo"
     },
     {
@@ -5270,14 +5270,14 @@
         "backdoorRothAnnualAmount": 7000
       },
       "metrics": {
-        "endingBalance": 4794493.2932650475,
+        "endingBalance": 4816663.269542335,
         "isSuccessful": true,
-        "peakPortfolioWorth": 4883402.988468559,
-        "successProbability": 90.2,
-        "oddsVersion": 505
+        "peakPortfolioWorth": 4904291.058005619,
+        "successProbability": 90.3,
+        "oddsVersion": 519
       },
       "planYearAtSave": 2026,
-      "savedAt": "2026-11-11T18:49:10.286Z",
+      "savedAt": "2026-12-05T05:32:52.534Z",
       "tag": "demo"
     },
     {
@@ -5799,14 +5799,14 @@
         "backdoorRothAnnualAmount": 7000
       },
       "metrics": {
-        "endingBalance": 425286.42773476325,
+        "endingBalance": 441564.72430924687,
         "isSuccessful": true,
         "peakPortfolioWorth": 2661763.622488751,
-        "successProbability": 64.3,
-        "oddsVersion": 505
+        "successProbability": 64.60000000000001,
+        "oddsVersion": 519
       },
       "planYearAtSave": 2026,
-      "savedAt": "2026-11-11T18:49:10.294Z",
+      "savedAt": "2026-12-05T05:32:52.545Z",
       "tag": "demo"
     },
     {
@@ -6328,14 +6328,14 @@
         "backdoorRothAnnualAmount": 7000
       },
       "metrics": {
-        "endingBalance": 425286.42773476325,
+        "endingBalance": 441564.72430924687,
         "isSuccessful": true,
         "peakPortfolioWorth": 2661763.622488751,
         "successProbability": 99.6,
-        "oddsVersion": 505
+        "oddsVersion": 519
       },
       "planYearAtSave": 2026,
-      "savedAt": "2026-11-11T18:49:10.305Z",
+      "savedAt": "2026-12-05T05:32:52.556Z",
       "tag": "demo"
     }
   ],

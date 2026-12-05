@@ -7,6 +7,17 @@
 // oldest entries, unchanged, to the top of the older list in changelog.js.
 export const CHANGELOG_RECENT = [
   {
+    id: 519,
+    date: '2026-12-04',
+    title: 'Medicare\'s 2027 premiums and income steps, used from 2027 on',
+    summary: 'From 2027 your plan uses the Medicare Part B and Part D premiums and the income steps CMS published for 2027, instead of 2026 figures grown by inflation; later years grow from those.',
+    items: [
+      "**The 2027 figures.** Medicare published its 2027 numbers in November. The standard Part B premium is $209.40 a month (from $202.90), and the Part D national base premium is $41.33 (from $38.99). The income steps that add a surcharge begin above $112,000 for a single return and $224,000 for a joint one (from $109,000 and $218,000), and the top step stays at $500,000 and $750,000, as the law holds it through 2027. At the top, Part B is $711.80 a month (from $689.90). Your plan now uses these for 2027 and grows them from there, by the Medicare inflation rates and the Tax Bracket Inflation Rate you set; 2026 still uses the real 2026 figures.",
+      "**Your numbers will change a little.** For anyone on Medicare in 2027 or later, the premiums are slightly different from what the 2026 figures grown by the default rates gave: the published Part B premium rose 3.2% and the income steps about 2.8%, against the 5% and 2.5% the defaults assumed, so most plans pay a few dollars a month less for Part B and keep a little more room under each income step. The Medicare column in Year by Year, the Dashboard and the Tax & Estate chart's surcharge lines all read the new figures. A plan with the Freeze IRMAA brackets stress test on now holds the steps at the 2027 figures from 2027.",
+      "**Where to see them.** How the math works, under Medicare premiums and the income surcharge, quotes the 2027 figures beside the 2026 ones and links to the two CMS announcements. The Part B deductible ($292 in 2027) is not charged separately; it is part of your Medicare Supplement and Out-of-Pocket figure.",
+    ],
+  },
+  {
     id: 518,
     date: '2026-11-28',
     title: 'No more "Offline" badge when you are online',
@@ -321,18 +332,6 @@ export const CHANGELOG_RECENT = [
       "**How much it changes.** On the sample couple the survivor\u2019s chance returns to 81% the year after the death and climbs from there, and spending stays above the plan\u2019s own level. Across every real start since 1928 the effect is small: every start lasted either way, and lifetime spending was 0.3% lower.",
       "**Life insurance in Year by Year.** The year a death benefit is paid to the survivor, Year by Year now shows it under income, as money received into Taxable and free of income tax, and Where the money goes counts it under Saved. In today\u2019s dollars it also says the amount in the dollars of the year it is paid, so a $127,000 policy paid in 2059 does not look like a smaller one. Before, it went into the balance without a line saying so. A policy whose death benefit is $0 pays nothing at a death; if yours shows nothing that year, check the death benefit under your policy.",
       "**Your plan.** Only plans with risk-based guardrails on, and only after a death, a long life or sampled care, will read differently. You can turn it off under Risk-Based Guardrails.",
-    ],
-  },
-  {
-    id: 489,
-    date: '2026-11-03',
-    title: 'Risk-based guardrails: what spending becomes, and a smallest change',
-    summary: 'Risk-based guardrails now say what your spending would become at each cut and raise amount, show the chance after each move, and can skip raises smaller than a size you choose.',
-    items: [
-      "**What spending becomes.** Beside the savings at which the plan would lower or raise your spending, the settings and Year by Year now say what it would spend after the change, as Income Lab\u2019s guardrail reports do. In a year the rule has just cut or raised, Year by Year now shows the amounts from the new spending, under After this change. The spreadsheet adds both as columns.",
-      "**The chance after a move.** When the rule cuts or raises, Year by Year now also shows the chance at the new spending, for example \u201c41% chance of lasting \u00b7 spending cut 18% \u00b7 chance now 70%\u201d. A raise can leave it above 80%, because no single raise is more than 20%.",
-      "**Smallest change it makes.** A new setting skips a raise smaller than 2%, 5% or 10% of lifestyle spending, so spending holds steady through small moves, though a last small step back up to your plan\u2019s own spending is still made. A cut is never skipped: one smaller than the minimum is made at the minimum. It is off by default.",
-      "**Your plan.** Nothing changes unless you turn the new setting on.",
     ],
   },
 ];

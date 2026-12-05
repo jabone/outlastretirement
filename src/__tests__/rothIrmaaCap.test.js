@@ -12,7 +12,7 @@
 //   - employer coverage ignored ('deferred Medicare' fails)
 import { describe, it, expect } from 'vitest';
 import {
-  DEFAULT_INPUTS, runProjection, sanitizeInputs, IRMAA_THRESHOLDS_MFJ,
+  DEFAULT_INPUTS, runProjection, sanitizeInputs, IRMAA_THRESHOLDS_MFJ, MEDICARE_TABLES,
 } from '../calculator';
 
 const USED_KEYS = [
@@ -70,8 +70,9 @@ describe('IRMAA tier cap on Roth conversions', () => {
   it('on, year 1 lands under the year-3 first threshold, and reports the ceiling it used', () => {
     const on = runProjection({ ...couple, rothConversionIrmaaCapEnabled: true, rothConversionIrmaaTier: 0 });
     const row = on.years[0];
-    // Thresholds two years on: 2026 table indexed two years, minus buffer.
-    const expectedCeiling = IRMAA_THRESHOLDS_MFJ[0] * Math.pow(1.025, 2) - 1000;
+    // Thresholds two years on: 2028 reads the published 2027 table indexed
+    // one year (changelog 519), minus buffer.
+    const expectedCeiling = MEDICARE_TABLES[2027].thresholdsMFJ[0] * 1.025 - 1000;
     expect(row.irmaaCapCeiling).toBeCloseTo(expectedCeiling, 4);
     expect(row.irmaaCappedConversion).toBeGreaterThan(0);
     // The MAGI the cap could see (ordinary + SS + dividends + conversion)
@@ -101,7 +102,7 @@ describe('IRMAA tier cap on Roth conversions', () => {
     const t0 = runProjection({ ...couple, rothConversionIrmaaCapEnabled: true, rothConversionIrmaaTier: 0 }).years[0];
     const t1 = runProjection({ ...couple, rothConversionIrmaaCapEnabled: true, rothConversionIrmaaTier: 1 }).years[0];
     expect(t1.convertAmount).toBeGreaterThan(t0.convertAmount);
-    expect(t1.irmaaCapCeiling).toBeCloseTo(IRMAA_THRESHOLDS_MFJ[1] * Math.pow(1.025, 2) - 1000, 4);
+    expect(t1.irmaaCapCeiling).toBeCloseTo(MEDICARE_TABLES[2027].thresholdsMFJ[1] * 1.025 - 1000, 4);
   });
 
   it('is inert in a year when nobody will be on Medicare two years later', () => {
@@ -130,9 +131,11 @@ describe('IRMAA tier cap on Roth conversions', () => {
     expect(on.irmaaCapCeiling).toBe(0);
   });
 
-  it('with the IRMAA freeze stress test on, the ceiling is the flat 2026 threshold', () => {
+  it('with the IRMAA freeze stress test on, the ceiling is the flat published threshold of the year priced', () => {
+    // Year+2 is 2028, which reads the 2027 table; frozen, it stays at the
+    // published 2027 line.
     const row = runProjection({ ...couple, rothConversionIrmaaCapEnabled: true, irmaaFreezeEnabled: true }).years[0];
-    expect(row.irmaaCapCeiling).toBeCloseTo(IRMAA_THRESHOLDS_MFJ[0] - 1000, 6);
+    expect(row.irmaaCapCeiling).toBeCloseTo(MEDICARE_TABLES[2027].thresholdsMFJ[0] - 1000, 6);
   });
 
   it('caps a fixed-dollar strategy too', () => {

@@ -15,9 +15,9 @@ The federal income-tax figures are kept **one table per tax year**, the way `SS_
 - **A new year's figures are ADDED as a new key. The previous year's entry is never edited.** A plan still sitting in the earlier year keeps pricing that year on its own published figures (a 2026 plan after the January switch still sees the real 2026 brackets for 2026, not 2027's carried back).
 - Every federal helper (`calculateTaxes`, `calculateCapitalGainsTaxes`, `calculateNetInvestmentIncomeTax`, `calculateAMT`, `getTaxBracketLimit`, `getBracketFilling`, `additionalStandardDeductionAged`, `calculateFederalEstateTax`) takes a *federal tax context* (`federalTaxContext(year, factor, factorSince, carryEveryTable)`) where it used to take a bare factor, and still takes the bare factor, which means "the `TAX_YEAR` table times this factor"; `bracketsFor(status)` without a table is the `TAX_YEAR` table too. Projection rows carry `federalTaxYear` and `federalTaxFactor`; anything that re-prices a row through the helpers passes `federalTaxContextOfRow(row)`, never the row's `taxBracketInflationFactor` alone (that factor is from `TAX_YEAR`, so it would price a 2028 row on the 2026 table).
 
-Also keyed by year: `CONTRIBUTION_LIMIT_TABLES` (401(k), catch-ups, §415(c), IRA, Roth catch-up wage test, Roth IRA phase-outs, QCD, HSA; changelog 512), `ACA_APPLICABLE_PCT_TABLES` (changelog 514) and Virginia's `VA_STD_DEDUCTION_SCHEDULE` (changelog 514).
+Also keyed by year: `CONTRIBUTION_LIMIT_TABLES` (401(k), catch-ups, §415(c), IRA, Roth catch-up wage test, Roth IRA phase-outs, QCD, HSA; changelog 512), `ACA_APPLICABLE_PCT_TABLES` (changelog 514), Virginia's `VA_STD_DEDUCTION_SCHEDULE` (changelog 514) and `MEDICARE_TABLES` (the Part B premium and deductible, the IRMAA tiers for Part B and Part D, the Part D base premium; changelog 519). A projection year reads the newest Medicare table at or before it, the thresholds carried by the bracket factor and the premiums by their own rates from that table's year; the old names (`IRMAA_STANDARD_PREMIUM`, `IRMAA_THRESHOLDS_*`, `PART_D_BASE_PREMIUM`, ...) are the `TAX_YEAR` table's figures and still serve every caller that passes no table.
 
-Figures **not yet keyed by year** are still single `_2026` constants: the IRMAA thresholds and premiums, the Part D base premium and surcharges, the annual gift exclusion, the ACA benchmark-premium table. These are the `TAX_YEAR`'s figures, carried to other years by a factor measured from `TAX_YEAR`; they change only at the January switch below. When one of them is next touched, prefer moving it into a year-keyed table rather than renaming the constant.
+Figures **not yet keyed by year** are still single `_2026` constants: the annual gift exclusion and the ACA benchmark-premium table. These are the `TAX_YEAR`'s figures, carried to other years by a factor measured from `TAX_YEAR`; they change only at the January switch below. When one of them is next touched, prefer moving it into a year-keyed table rather than renaming the constant.
 
 Unindexed statutory figures are in no table and never move: the NIIT thresholds, the Social Security provisional-income thresholds, the Additional Medicare Tax thresholds, the $6,000 senior deduction and its phase-out (2025–2028, `SENIOR_BONUS_LAST_YEAR`), the $1,000 HSA catch-up, the $3,000 capital-loss offset.
 
@@ -25,11 +25,11 @@ Unindexed statutory figures are in no table and never move: the NIIT thresholds,
 
 | When | What is published | What to do |
 |---|---|---|
-| Late July | CMS Part D national average bid (base beneficiary premium) | Note it for the January switch (`PART_D_BASE_PREMIUM`). |
+| Late July | CMS Part D national average bid (base beneficiary premium) | Note it for `MEDICARE_TABLES[next year].partDBasePremium`, added with the November batch (#5). |
 | October | SSA COLA, wage base, earnings-test amounts | Add `SS_ANNOUNCED[next year]` (#4). Live at once. |
 | October/November | IRS inflation-adjustment Revenue Procedure | Add `FEDERAL_TAX_TABLES[next year]` (#1). Live at once. |
 | November | IRS retirement-plan limits notice | Add `CONTRIBUTION_LIMIT_TABLES[next year]` (#6). Live at once. |
-| November | CMS Part B and IRMAA | Note them for the January switch (#5). |
+| November | CMS Part B and IRMAA | Add `MEDICARE_TABLES[next year]` (#5). Live at once. |
 | May | HSA Rev. Proc. for the next year | Put `hsaSelf` / `hsaFamily` in `CONTRIBUTION_LIMIT_TABLES[next year]` (#6). |
 | Summer | Rev. Proc. for ACA applicable percentages | Add `ACA_APPLICABLE_PCT_TABLES[next year]` (#7). Live at once. |
 | Autumn | KFF benchmark premiums | Note them for the January switch (#7). |
@@ -47,7 +47,7 @@ Unindexed statutory figures are in no table and never move: the NIIT thresholds,
 The switch, in one commit:
 
 1. `TAX_YEAR = <new year>`. `FEDERAL_TAX_TABLES[TAX_YEAR]` must already exist (the test in `federalTaxTables.test.js` fails otherwise); nothing in the federal income-tax tables changes.
-2. Replace the non-keyed `_2026` figures with the new year's, renaming the suffix: IRMAA (#5), Part D (#5), the annual gift exclusion (#3), the ACA benchmark table (#7). The year-keyed tables need nothing at the switch except that the new year's entry exists. Only figures that are **published** go in; one that is not yet out keeps the old figure and is carried by the factor, and is listed in the commit message.
+2. Replace the non-keyed `_2026` figures with the new year's, renaming the suffix: the annual gift exclusion (#3), the ACA benchmark table (#7). The year-keyed tables (the federal tables, `MEDICARE_TABLES`, the limits, the ACA percentages) need nothing at the switch except that the new year's entry exists; `MEDICARE_TABLES[TAX_YEAR]` must (the pin test in `medicareTables.test.js` fails otherwise). Only figures that are **published** go in; one that is not yet out keeps the old figure and is carried by the factor, and is listed in the commit message.
 3. **The copy.** The help text already says later published years are used as published and grow from the newest. But the Guide, the Input Dictionary, `src/config/howFigured.js`, `src/utils/copyFigures.js` and `LifeEventsSection.jsx` print the named 2026 constants (`DEDUCTION_MFJ`, `BRACKETS_*`, `AMT_EXEMPTION_*_2026`, `ADDITIONAL_DEDUCTION_AGED_*_2026`, `FEDERAL_ESTATE_EXEMPTION_2026`, `GST_EXEMPTION_2026`, `ANNUAL_GIFT_EXCLUSION_2026`, the capital-gains figures pinned in `copyFigures.test.js` / `howFigured.test.js`) next to the label `{TAX_YEAR}`. After the switch the label says the new year, so every such site must read the new year's figure: either point it at `FEDERAL_TAX_TABLES[TAX_YEAR]` or update the constant it reads. Search for `_2026` and `{TAX_YEAR}` together.
 4. Expect goldens to move (every plan's first year now reads the new year's non-keyed figures exactly). Explain each one in the commit message, as for any figure change.
 5. Add the release note (`src/config/changelog.js`).
@@ -84,9 +84,9 @@ The Tax & Estate bracket chart (`src/utils/taxVisualizerData.js`) and the Filing
 
 ## 5. Medicare Part B, Part D and IRMAA (CMS, July and November; at the January switch)
 
-- **Constants:** `IRMAA_STANDARD_PREMIUM`, `IRMAA_TIER_PREMIUMS`, `IRMAA_THRESHOLDS_MFJ`, `IRMAA_THRESHOLDS_SINGLE`, `IRMAA_THRESHOLDS_MFS_TOGETHER`, `PART_D_BASE_PREMIUM`, `PART_D_IRMAA_SURCHARGES`, `IRMAA_TOP_TIER_FREEZE_THROUGH_YEAR`. Not year-keyed: they are `TAX_YEAR`'s, so they change at the January switch.
-- **Source:** CMS "Medicare Parts A & B premiums and deductibles" fact sheet (mid-November); the Part D base beneficiary premium from CMS's late-July Part D bid release; the Part D surcharges from SSA POMS.
-- **What to do:** the standard premium, the five surcharge tiers, the five MAGI thresholds for both statuses, the MFS-together line, Part D. The top tier ($500,000 / $750,000) is frozen in statute through 2027 and indexes from 2028 on an August 2026 base. `irmaaTopTierFactor` measures that from the threshold table's own year (`TAX_YEAR`); once `TAX_YEAR` is 2028 or later the table's top figure is CMS's indexed figure and moves with the other tiers, so from the 2028 switch take the top figures from CMS. `IRMAA_THRESHOLDS_MFS_TOGETHER` carries the lower MFS-together line and the top; the engine derives the top as $500,000 (indexed) less the lower line, so check CMS's printed MFS figures equal that identity.
+- **Table:** `MEDICARE_TABLES` in `src/calculator.js`, keyed by premium year (2026 and 2027 today): `partBStandardPremium`, `partBDeductible` (recorded, not charged), `partBTierPremiums`, `thresholdsMFJ`, `thresholdsSingle`, `thresholdsMFSTogether`, `partDBasePremium`, `partDSurcharges`. A projection year reads the newest table at or before it (`medicareTableYear`), carried from that table's year. **Add the new year as a new key; never edit the old one.** The old constant names (`IRMAA_STANDARD_PREMIUM`, `IRMAA_TIER_PREMIUMS`, `IRMAA_THRESHOLDS_*`, `PART_D_BASE_PREMIUM`, `PART_D_IRMAA_SURCHARGES`) are the `TAX_YEAR` table's figures and move by themselves at the January switch. `IRMAA_TOP_TIER_FREEZE_THROUGH_YEAR` is the statutory freeze, not a table figure.
+- **Source:** CMS "Medicare Parts A & B premiums and deductibles" fact sheet (mid-November; it carries the Part D income-related amounts too); the Part D base beneficiary premium from CMS's late-July Part D bid release.
+- **What to do:** add `MEDICARE_TABLES[next year]` in November with the standard premium, the deductible, the five total premiums, the five MAGI thresholds for both statuses, the MFS-together line, the Part D base premium (from July) and the five Part D amounts; add a pin test in `medicareTables.test.js`; add `medicare-irmaa-<year>` and `part-d-base-premium-<year>` to `sources.js` and cite them on the IRMAA card. It is live at once for that year and later. The top tier ($500,000 / $750,000) is frozen in statute through 2027 and indexes from 2028 on an August 2026 base. `irmaaTopTierFactor` measures that from the threshold table's own year (`TAX_YEAR`); once `TAX_YEAR` is 2028 or later the table's top figure is CMS's indexed figure and moves with the other tiers, so from the 2028 switch take the top figures from CMS. `IRMAA_THRESHOLDS_MFS_TOGETHER` carries the lower MFS-together line and the top; the engine derives the top as $500,000 (indexed) less the lower line, so check CMS's printed MFS figures equal that identity.
 - **Downstream:** the bracket chart's IRMAA lines derive from these.
 
 ## 6. Contribution, HSA and QCD limits: `CONTRIBUTION_LIMIT_TABLES` (IRS, November and May)
@@ -386,6 +386,7 @@ tick once its source has been read.
 **As each is published (October to January)**
 - [ ] `FEDERAL_TAX_TABLES[next year]` added: brackets MFJ / Single / MFS / HOH; standard deductions MFJ / Single / MFS / HOH; 65+ amounts; capital-gains 0% and 15% ceilings for all four; AMT exemption and phase-out MFJ / Single / MFS and the 28% breakpoint (joint and MFS); estate and GST exclusion; pin test added; moved goldens explained (#1)
 - [ ] `SS_ANNOUNCED[next year]`: COLA, wage base, earnings-test amounts (#4)
+- [ ] `MEDICARE_TABLES[next year]` added in November: Part B premium and deductible, the five total premiums and thresholds MFJ / Single / MFS-together, Part D base premium (July) and the five Part D amounts; pin test added; sources added (#5)
 - [ ] `FPL_TABLES[this year]` added in January, governing next year's coverage (#8)
 
 **December: year-end source review, and the switch prepared on a branch**
@@ -394,7 +395,7 @@ tick once its source has been read.
 
 **January 1: the `TAX_YEAR` switch (#0)**
 - [ ] `TAX_YEAR` bumped; `FEDERAL_TAX_TABLES[TAX_YEAR]` present
-- [ ] Part B premium, IRMAA tiers MFJ / Single / MFS-together, Part D base premium and surcharges, top-tier freeze (#5)
+- [ ] `MEDICARE_TABLES[TAX_YEAR]` present: Part B premium and deductible, IRMAA tiers MFJ / Single / MFS-together, Part D base premium and surcharges (added in November); top-tier freeze (#5)
 - [ ] `CONTRIBUTION_LIMIT_TABLES[TAX_YEAR]` present (added in November, HSA fields in May); copy quoting the `_2026` limit constants reads the new year (#6)
 - [ ] Annual gift exclusion (#3)
 - [ ] `ACA_APPLICABLE_PCT_TABLES[TAX_YEAR]` present; ACA benchmark premiums; Medicaid non-expansion list (#7)
