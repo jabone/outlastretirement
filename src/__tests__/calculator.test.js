@@ -6585,7 +6585,7 @@ describe('New York City resident income tax', () => {
 //
 // Three documented gaps closed at once: HSA non-conformity (contributions
 // and earnings are CA-taxable), exemption credits (credits AGAINST TAX,
-// $153 per exemption for 2025, phase-out above $252,203/$504,411), and the
+// $158 per exemption for 2026, phase-out above $260,778/$521,561), and the
 // $20,000 military-retirement exclusion (2025-2029 only, AGI-tested --
 // which REPLACES the old blanket full exclusion CA was wrongly given).
 // ---------------------------------------------------------------------------
@@ -6603,22 +6603,22 @@ describe('California exemption credits, HSA addback, and military exclusion', ()
 
   it('phases out by $6 per credit per $2,500 (or fraction) of AGI over the threshold', () => {
     // $1 over: one full $2,500 step is charged ("or fraction thereof").
-    expect(californiaExemptionCredits(252204, 'Single', 70)).toBe(2 * (CA_EXEMPTION_CREDIT - 6));
-    expect(californiaExemptionCredits(252203, 'Single', 70)).toBe(2 * CA_EXEMPTION_CREDIT);
-    // 26 steps: $156 > $153, credit exhausted.
-    expect(californiaExemptionCredits(252203 + 26 * 2500, 'Single', 70)).toBe(0);
+    expect(californiaExemptionCredits(260779, 'Single', 70)).toBe(2 * (CA_EXEMPTION_CREDIT - 6));
+    expect(californiaExemptionCredits(260778, 'Single', 70)).toBe(2 * CA_EXEMPTION_CREDIT);
+    // 27 steps: $162 > $158, credit exhausted.
+    expect(californiaExemptionCredits(260778 + 27 * 2500, 'Single', 70)).toBe(0);
     // MFS steps are $1,250.
-    expect(californiaExemptionCredits(252203 + 1300, 'MFS', 70)).toBe(2 * (CA_EXEMPTION_CREDIT - 12));
-    // Joint threshold is doubled.
-    expect(californiaExemptionCredits(500000, 'MFJ', 70, 70)).toBe(4 * CA_EXEMPTION_CREDIT);
-    expect(californiaExemptionCredits(504412, 'MFJ', 70, 70)).toBe(4 * (CA_EXEMPTION_CREDIT - 6));
+    expect(californiaExemptionCredits(260778 + 1300, 'MFS', 70)).toBe(2 * (CA_EXEMPTION_CREDIT - 12));
+    // Joint threshold is (about) doubled: FTB indexes each separately.
+    expect(californiaExemptionCredits(520000, 'MFJ', 70, 70)).toBe(4 * CA_EXEMPTION_CREDIT);
+    expect(californiaExemptionCredits(521562, 'MFJ', 70, 70)).toBe(4 * (CA_EXEMPTION_CREDIT - 6));
   });
 
   it('credits reduce the tax, never below zero', () => {
-    // At $15,000 the schedule tax is under $306, so the credit floors it.
+    // At $15,000 the schedule tax is under $316, so the credit floors it.
     expect(caTax(15000, 'Single', {})).toBe(0);
     // Credits subtract from tax dollar-for-dollar, not from income: turning
-    // 65 is worth exactly one more $153 credit at any income in the same
+    // 65 is worth exactly one more $158 credit at any income in the same
     // bracket, which no deduction-shaped model would produce.
     const at60 = calculateStateTaxes(80000, 0, 0, 'ca', false, false, 'Single', 60, 60);
     const at70 = calculateStateTaxes(80000, 0, 0, 'ca', false, false, 'Single', 70, 70);
@@ -6694,22 +6694,23 @@ describe('California state income tax', () => {
   //
   // 2026-08-23: exemption credits are now modeled, so each expectation
   // also nets out the credit in force at that income for two 70-year-olds:
-  // $306 single (personal + senior), $612 MFJ (x2) -- fully phased out to
-  // $0 at every income here above $252,203 single / $504,411 joint, and at
+  // $316 single (personal + senior), $632 MFJ (x2) -- fully phased out to
+  // $0 at every income here above $260,778 single / $521,561 joint, and at
   // the two lowest incomes the credit floors the tax at $0 (nonrefundable).
+  // 2026 schedules (changelog 520): FTB 2026 rate schedules PDF.
   const FTB_BASES = [
-    { income: 11079, status: 'Single', base: 110.79, credit: 306 },
-    { income: 41452, status: 'Single', base: 1022.01, credit: 306 },
-    { income: 72724, status: 'Single', base: 3201.97, credit: 306 },
-    { income: 371479, status: 'Single', base: 30986.19, credit: 0 },
-    { income: 445771, status: 'Single', base: 38638.27, credit: 0 },
-    { income: 742953, status: 'Single', base: 72219.84, credit: 0 },
-    { income: 22158, status: 'MFJ', base: 221.58, credit: 612 },
-    { income: 82904, status: 'MFJ', base: 2044.02, credit: 612 },
-    { income: 115084, status: 'MFJ', base: 3974.82, credit: 612 },
-    { income: 145448, status: 'MFJ', base: 6403.94, credit: 612 },
-    { income: 742958, status: 'MFJ', base: 61972.37, credit: 0 },
-    { income: 891542, status: 'MFJ', base: 77276.52, credit: 0 },
+    { income: 11456, status: 'Single', base: 114.56, credit: 316 },
+    { income: 42861, status: 'Single', base: 1056.74, credit: 316 },
+    { income: 75197, status: 'Single', base: 3310.88, credit: 316 },
+    { income: 384109, status: 'Single', base: 32039.70, credit: 0 },
+    { income: 460927, status: 'Single', base: 39951.95, credit: 0 },
+    { income: 768213, status: 'Single', base: 74675.27, credit: 0 },
+    { income: 22912, status: 'MFJ', base: 229.12, credit: 632 },
+    { income: 85722, status: 'MFJ', base: 2113.48, credit: 632 },
+    { income: 118996, status: 'MFJ', base: 4109.92, credit: 632 },
+    { income: 150394, status: 'MFJ', base: 6621.76, credit: 632 },
+    { income: 768218, status: 'MFJ', base: 64079.39, credit: 0 },
+    { income: 921854, status: 'MFJ', base: 79903.90, credit: 0 },
   ];
 
   it.each(FTB_BASES)('matches the FTB Schedule base at $income for $status, net of exemption credits', ({ income, status, base, credit }) => {
@@ -6753,9 +6754,9 @@ describe('California state income tax', () => {
     // likely to be got wrong by folding the surcharge into the table.
     it('produces the right marginal path for a joint filer either side of $1M', () => {
       const marginal = (income, status) => (caTax(income + 1000, status) - caTax(income, status)) / 1000;
-      // Joint: still inside the 11.3% bracket below $1M...
-      expect(marginal(900000, 'MFJ')).toBeCloseTo(0.113, 4);
-      // ...11.3% + 1% surcharge between $1M and $1,485,906...
+      // Joint: inside the 11.3% bracket (from $921,854 in 2026) below $1M...
+      expect(marginal(950000, 'MFJ')).toBeCloseTo(0.113, 4);
+      // ...11.3% + 1% surcharge between $1M and $1,536,426...
       expect(marginal(1100000, 'MFJ')).toBeCloseTo(0.123, 4);
       // ...and only reaches 13.3% once the 12.3% bracket starts.
       expect(marginal(1600000, 'MFJ')).toBeCloseTo(0.133, 4);

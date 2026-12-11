@@ -69,7 +69,7 @@ export const FIGURE_VINTAGES = [
   { area: 'Retirement accounts', year: TAX_YEAR, note: 'Contribution and catch-up limits, the HSA limits and the charitable-distribution limit.' },
   { area: 'Estate and inheritance', year: TAX_YEAR, note: 'The federal exemption and each state’s own.' },
   { area: 'States', year: TAX_YEAR, note: 'Every state’s own rules, except the two below.' },
-  { area: 'California', year: CA_VINTAGE_YEAR, note: `The latest California has published, grown by your Tax Bracket Inflation Rate for ${CA_VINTAGE_YEAR + 1} and later. California usually publishes the next year’s figures in December; they replace these when it does.`, rules: ['state-ca'] },
+  { area: 'California', year: CA_VINTAGE_YEAR, note: `The latest California has published, grown by your Tax Bracket Inflation Rate for ${CA_VINTAGE_YEAR + 1} and later. California announces the next year’s figures each October; they replace these when it does.`, rules: ['state-ca'] },
   { area: 'Washington capital gains deduction', year: 2025, note: 'The latest Washington has published; the law grows it with inflation from there.', rules: ['state-wa'] },
 ];
 

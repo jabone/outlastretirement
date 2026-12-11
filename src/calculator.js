@@ -4553,67 +4553,59 @@ export function stateEarlyDistributionTax(stateType, earlyDistributionAmount, ag
   return Math.max(0, earlyDistributionAmount || 0) * CA_EARLY_DISTRIBUTION_TAX_RATE;
 }
 
-// California brackets, tax year 2025 -- the most recent FTB has published.
+// California brackets, tax year 2026 (changelog 520).
 //
-// Verified 2026-08-20 against the FTB's own rate schedules PDF
-// (ftb.ca.gov/forms/2025/2025-540-tax-rate-schedules.pdf), Schedule X
+// Verified 2026-12-11 against the FTB's own 2026 rate schedules PDF
+// (ftb.ca.gov/forms/2026/2026-540-tax-rate-schedules.pdf), Schedule X
 // ("Single or Married/RDP Filing Separately") and Schedule Y ("Married/RDP
-// Filing Jointly or Qualifying Surviving Spouse/RDP").
+// Filing Jointly or Qualifying Surviving Spouse/RDP"), and the FTB's
+// October 2026 Tax News ("Announcing the 2026 tax tier indexed amounts":
+// California CPI June 2025 to June 2026, 3.4%). Every 2026 threshold is the
+// 2025 one times 1.034, rounded to the dollar.
 //
-// WHY 2025 AND NOT 2026: California indexes these to the California CPI
-// every year, but FTB does not publish the new table until LATE DECEMBER.
-// There is no 2026 schedule yet -- the URL 404s -- and FTB's own 2026 Form
-// 540-ES instructs taxpayers to "figure your tax on the amount on line 3
-// using the 2025 tax table". Using 2025 is what the state itself does right
-// now. Refresh in January; see TAX_UPDATE_PROCESS.md.
+// History: the 2025 schedule (changelog 377, verified 2026-08-20) REPLACED
+// a table that was roughly 2023 vintage AND partially corrupted -- several
+// thresholds matched no published year at all. Because California indexes
+// annually and the table never moved, the error compounded every year and
+// always in the same direction: stale thresholds push income into higher
+// brackets sooner, so the app consistently OVERSTATED California tax.
 //
-// These REPLACE a table that was roughly 2023 vintage AND partially
-// corrupted -- several thresholds matched no published year at all
-// ($54,000 where 2023 was $54,081, $697,271 where 2023 was $698,271,
-// $108,000 where 2023 was $108,162). Not one of the eighteen values matched
-// 2025. Because California indexes annually and the table never moved, the
-// error compounded every year and always in the same direction: stale
-// thresholds push income into higher brackets sooner, so the app
-// consistently OVERSTATED California tax. A single filer with $80,000 of CA
-// taxable income was charged about $217/yr too much, and that gap widens
-// with every year the table is not refreshed.
-// Changelog 430: the 2025 figures are a VINTAGE, not a freeze. California
+// Changelog 430: the figures are a VINTAGE, not a freeze. California
 // indexes every one of them (brackets, standard deduction, exemption
 // credit and its phase-out) to the California CPI each year, so a plan
-// carries them forward from 2025 by the Tax Bracket Inflation Rate --
-// (1 + r) to reach 2026, then the plan's own indexing factor from there --
-// exactly as the federal figures carry forward from their 2026 vintage
-// (changelog 419). Until 430 every year of a plan used the 2025 figures
-// unindexed, so California tax was overstated more with every year. When
-// FTB publishes the 2026 schedule (late December), replace the table and
-// set CA_VINTAGE_YEAR to 2026.
-export const CA_VINTAGE_YEAR = 2025;
+// carries them forward from CA_VINTAGE_YEAR by the Tax Bracket Inflation
+// Rate -- exactly as the federal figures carry forward from their vintage
+// (changelog 419). With the vintage at TAX_YEAR the factor is the plan's
+// own indexing alone. FTB publishes the next year's schedule in October
+// (Tax News) with the PDF following; replace the table and move
+// CA_VINTAGE_YEAR with it each year (TAX_UPDATE_PROCESS.md).
+export const CA_VINTAGE_YEAR = 2026;
 export function californiaIndexFactor(extras = {}) {
   const base = Number(extras.inflationFactor) || 1;
   const rate = Number(extras.taxBracketInflationRate) || 0;
   return base * Math.pow(1 + rate / 100, TAX_YEAR - CA_VINTAGE_YEAR);
 }
 const BRACKETS_CA_SINGLE = [
-  { limit: 11079, rate: 0.01 },
-  { limit: 26264, rate: 0.02 },
-  { limit: 41452, rate: 0.04 },
-  { limit: 57542, rate: 0.06 },
-  { limit: 72724, rate: 0.08 },
-  { limit: 371479, rate: 0.093 },
-  { limit: 445771, rate: 0.103 },
-  { limit: 742953, rate: 0.113 },
+  { limit: 11456, rate: 0.01 },
+  { limit: 27157, rate: 0.02 },
+  { limit: 42861, rate: 0.04 },
+  { limit: 59498, rate: 0.06 },
+  { limit: 75197, rate: 0.08 },
+  { limit: 384109, rate: 0.093 },
+  { limit: 460927, rate: 0.103 },
+  { limit: 768213, rate: 0.113 },
   { limit: Infinity, rate: 0.123 }
 ];
 
 const BRACKETS_CA_MFJ = [
-  { limit: 22158, rate: 0.01 },
-  { limit: 52528, rate: 0.02 },
-  { limit: 82904, rate: 0.04 },
-  { limit: 115084, rate: 0.06 },
-  { limit: 145448, rate: 0.08 },
-  { limit: 742958, rate: 0.093 },
-  { limit: 891542, rate: 0.103 },
-  { limit: 1485906, rate: 0.113 },
+  { limit: 22912, rate: 0.01 },
+  { limit: 54314, rate: 0.02 },
+  { limit: 85722, rate: 0.04 },
+  { limit: 118996, rate: 0.06 },
+  { limit: 150394, rate: 0.08 },
+  { limit: 768218, rate: 0.093 },
+  { limit: 921854, rate: 0.103 },
+  { limit: 1536426, rate: 0.113 },
   { limit: Infinity, rate: 0.123 }
 ];
 
@@ -4632,12 +4624,12 @@ const BRACKETS_CA_MFJ = [
 //
 // Note the surcharge threshold and the top bracket do NOT line up, so the
 // marginal rate does not simply step to 13.3%:
-//   * Single: the 12.3% bracket starts at $742,953, below the $1M
+//   * Single: the 12.3% bracket starts at $768,213 (2026), below the $1M
 //     surcharge, so there is a genuine 12.3%-only band up to $1M.
-//   * Joint: the 12.3% bracket does not start until $1,485,906, ABOVE the
-//     surcharge, so a joint filer goes 11.3% -> 12.3% at $1M -> 13.3% at
-//     $1,485,906. Modeling "13.3% above $1M" for joint filers would be
-//     wrong in both directions across that range.
+//   * Joint: the 12.3% bracket does not start until $1,536,426 (2026),
+//     ABOVE the surcharge, so a joint filer goes 11.3% -> 12.3% at $1M ->
+//     13.3% at $1,536,426. Modeling "13.3% above $1M" for joint filers
+//     would be wrong in both directions across that range.
 // Applying it as a separate additive surcharge, rather than folding it into
 // the bracket table, is what gets both cases right without special-casing.
 export const CA_BHS_TAX_THRESHOLD = 1000000;
@@ -4967,26 +4959,32 @@ export function newYorkCityTax(taxableIncome, status) {
 }
 
 // -------------------------------------------------------------------------
-// California exemption credits, verified 2026-08-23 against FTB's 2025
-// Form 540 instructions and FTB's own SB 1144 bill analysis ("the
-// exemption credit amounts for the 2025 taxable year are $475 per dependent
-// and $153 per all other exemptions").
+// California exemption credits, tax year 2026 (changelog 520): $158 per
+// exemption, from the FTB's October 2026 Tax News ("Personal exemption
+// credit $158; personal and senior exemption credit, joint, $316;
+// dependent exemption credit $491"). The 2025 set ($153 / $475) was
+// verified 2026-08-23 against the 2025 Form 540 instructions and FTB's SB
+// 1144 bill analysis.
 //
-// California gives flat CREDITS AGAINST TAX, not deductions: $153 per
-// personal exemption plus another $153 per spouse aged 65+. (Blind and
+// California gives flat CREDITS AGAINST TAX, not deductions: $158 per
+// personal exemption plus another $158 per spouse aged 65+. (Blind and
 // dependent credits exist too; this app has no blindness or dependent
 // inputs, so they are not modeled -- a retiree-planning simplification
 // that can only overstate CA tax.)
 //
 // Higher-income phase-out, from the 540's AGI Limitation Worksheet: each
 // credit is reduced by $6 for every $2,500 ($1,250 for MFS), OR FRACTION
-// THEREOF, of federal AGI above the threshold. 2025 thresholds: $252,203
-// single, $504,411 joint, $252,203 MFS. These ARE CPI-indexed -- refresh
-// with the bracket table each January (TAX_UPDATE_PROCESS.md s 8); the
-// amounts here are the 2025 set, matching the 2025 bracket schedule the
-// app carries.
-export const CA_EXEMPTION_CREDIT = 153;
-const CA_EXEMPTION_PHASEOUT = { Single: 252203, MFJ: 504411, MFS: 252203 };
+// THEREOF, of federal AGI above the threshold. The thresholds are
+// CPI-indexed with the brackets. 2025 (540 instructions): $252,203 single
+// and MFS, $504,411 joint. 2026: the 2026 Form 540 instructions were not
+// yet posted on 2026-12-11, so the figures below are the 2025 thresholds
+// times the FTB's published 2026 factor (1.034), rounded to the dollar --
+// the arithmetic that reproduces every published 2026 bracket exactly
+// ($11,079 x 1.034 = $11,456; $742,953 x 1.034 = $768,213). Confirm them
+// against the 2026 instructions' worksheet when it is posted (the January
+// state recheck); a dollar either way moves a credit by at most $6.
+export const CA_EXEMPTION_CREDIT = 158;
+const CA_EXEMPTION_PHASEOUT = { Single: 260778, MFJ: 521561, MFS: 260778 };
 
 // Exported for tests. `federalAGI` is the phase-out driver; the projection
 // passes its best AGI proxy (pre-deduction ordinary income plus capital
@@ -5057,10 +5055,13 @@ const BRACKETS_VA = [
 // ~$1,500 a year. Like the state bracket tables (and VA's figures below),
 // these are carried at their published nominal amounts and are NOT inflated
 // forward -- see TAX_UPDATE_PROCESS.md for the annual refresh.
-//   California  -- FTB 2025 Form 540 booklet, fetched 2026-09-02. Indexed to
-//                  the CCPI each year; MFS shares the single amount.
-export const CA_STD_DEDUCTION_SINGLE = 5706;
-export const CA_STD_DEDUCTION_MFJ = 11412;
+//   California  -- 2026 amounts from the FTB's October 2026 Tax News
+//                  (verified 2026-12-11; 2025 was $5,706 / $11,412 per the
+//                  2025 Form 540 booklet). Indexed to the CCPI each year
+//                  from CA_VINTAGE_YEAR (changelog 430); MFS shares the
+//                  single amount.
+export const CA_STD_DEDUCTION_SINGLE = 5900;
+export const CA_STD_DEDUCTION_MFJ = 11800;
 //   New York    -- tax.ny.gov standard deduction table, fetched 2026-09-02.
 //                  Statutory (Tax Law s 615) and unchanged for years; MFS
 //                  takes the single amount, not half the joint one.
@@ -5676,7 +5677,7 @@ export function calculateStateTaxes(income, pension, ss, stateType, taxSS, taxPe
     // off after the HSA addback and before the brackets. California has no
     // extra standard deduction at 65 -- age shows up in the exemption
     // credits below instead.
-    // Every figure carries forward from its 2025 vintage (changelog 430);
+    // Every figure carries forward from its vintage year, CA_VINTAGE_YEAR (changelog 430);
     // the $1,000,000 surcharge threshold is statutory and does not.
     const caIndex = californiaIndexFactor(extras);
     const caStd = ((status === 'MFJ') ? CA_STD_DEDUCTION_MFJ : CA_STD_DEDUCTION_SINGLE) * caIndex;

@@ -35,7 +35,8 @@ Unindexed statutory figures are in no table and never move: the NIIT thresholds,
 | Autumn | KFF benchmark premiums | Note them for the January switch (#7). |
 | **December** | — | The year-end source review (below), and prepare the January switch on a branch. |
 | **January 1** | — | The `TAX_YEAR` switch (#0). |
-| January | HHS poverty guidelines; California FTB schedules (late December) | Add `FPL_TABLES[this year]` (#8); refresh CA (#9). |
+| October | California FTB Tax News: next year's indexed figures | Refresh CA (#9) once the rate-schedules PDF is up; confirm the phase-out thresholds from the 540 instructions in January. |
+| January | HHS poverty guidelines | Add `FPL_TABLES[this year]` (#8). |
 | Spring | Social Security Trustees Report; SSA period life table | #4 trust-fund default; #12 life table. |
 
 ## 0. The January 1 `TAX_YEAR` switch
@@ -124,9 +125,9 @@ Keyed by year since changelog 512, like the federal tables. A projection year re
 
 - **Source:** `https://www.ftb.ca.gov/forms/<year>/<year>-540-tax-rate-schedules.pdf`. Schedule X is "Single or Married/RDP Filing Separately"; Schedule Y is joint/surviving spouse. Schedule Z is head of household, which this app does not model.
 - **Why annually:** California indexes every threshold to the California CPI (June-to-June) each year. A table left alone drifts about 2-4% per threshold per year, always overstating tax.
-- **Timing trap:** FTB publishes in **late December**, not with the federal figures in October. If the current year's PDF 404s, that is expected &mdash; use last year's, which is what FTB's own Form 540-ES instructs. Currently on the **2025** schedule for exactly this reason.
+- **Timing:** FTB announces the next year's indexed figures (brackets, standard deduction, exemption credits, filing thresholds) in its **October Tax News** (ftb.ca.gov/about-ftb/newsroom/tax-news/<year>/10.html), and the rate-schedules PDF follows within weeks; the Form 540 instructions, which carry the exemption-credit phase-out thresholds, come later (December/January). If a PDF 404s, use the Tax News figures and recheck. Currently on the **2026** schedule (changelog 520, 2026-12-11).
 - **Also check:** the 1% Behavioral Health Services Tax threshold (`CA_BHS_TAX_THRESHOLD`). It has been a flat $1,000,000 since 2005 and is believed not indexed, but confirm it has not been changed by legislation. It is the same for every filing status &mdash; do not halve it for MFS. The $500,000 MFS figure in FTB guidance belongs to the estimated-tax safe harbour, a different rule.
-- **Also refresh with the brackets (both CPI-indexed, added 2026-08-23):** the exemption credit amount (`CA_EXEMPTION_CREDIT`, $153 for 2025; dependents' $475 is unmodelled) and its phase-out thresholds ($252,203 single / $504,411 joint for 2025) &mdash; from the 540 instructions' AGI Limitation Worksheet.
+- **Also refresh with the brackets (both CPI-indexed, added 2026-08-23):** the exemption credit amount (`CA_EXEMPTION_CREDIT`, $158 for 2026; dependents' $491 is unmodelled) and its phase-out thresholds (`CA_EXEMPTION_PHASEOUT`: $260,778 single / $521,561 joint for 2026, derived as the 2025 figures &times; 1.034 because the 2026 Form 540 instructions were not yet posted on 2026-12-11) &mdash; **confirm the thresholds against the 2026 instructions' AGI Limitation Worksheet in the January state recheck** and replace them if FTB rounds differently. Move `CA_VINTAGE_YEAR` with the table.
 - **One-time check in the January 2030 pass:** the $20,000 military retirement exclusion (R&TC ss 17132.9/17132.10) sunsets after tax year 2029; `CA_MILITARY_EXCLUSION_LAST_YEAR` enforces it. If the legislature extends it, bump that constant; if not, nothing to do &mdash; and remove this line.
 
 ### New York &mdash; do NOT index, but watch for step changes

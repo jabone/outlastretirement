@@ -42,6 +42,13 @@ export default defineConfig({
       name: 'webkit-iphone',
       testMatch: /flows\.spec\.js/,
       use: { ...devices['iPhone 13'] },
+      // WebKit on the GitHub runner takes roughly twice as long as
+      // Chromium through the same flow: Backup and Restore ran 29.0s and
+      // then 30.4s against the default 30s budget (2026-12-05, main), and
+      // the first visit tripped it on its first attempt in both runs. The
+      // slow part is the app under WebKit, not a stuck step, so the budget
+      // is what moves; the chromium project keeps the default.
+      timeout: 90_000,
     }] : []),
   ],
   webServer: {

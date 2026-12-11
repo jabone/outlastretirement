@@ -7,6 +7,17 @@
 // oldest entries, unchanged, to the top of the older list in changelog.js.
 export const CHANGELOG_RECENT = [
   {
+    id: 520,
+    date: '2026-12-11',
+    title: 'California\'s 2026 tax figures',
+    summary: 'A California plan now uses the brackets, standard deduction and exemption credits the Franchise Tax Board published for 2026, instead of the 2025 figures grown by your inflation rate.',
+    items: [
+      "**The 2026 figures.** California published its 2026 numbers: every bracket is 3.4% wider than 2025 (the 1% bracket now runs to $11,456 for a single return and $22,912 joint; the 12.3% rate starts at $768,213 and $1,536,426), the standard deduction is $5,900 single and $11,800 joint (from $5,706 and $11,412), and the exemption credit is $158 a person (from $153). The 1% tax on income over $1,000,000 does not change. Your plan now starts from these and grows them from 2026 by your Tax Bracket Inflation Rate.",
+      "**Your numbers will change a little.** Until now a California plan used the 2025 figures grown by your rate (2.5% by default) to reach 2026; the published figures grew 3.4%, so most California plans pay slightly less state tax in every year, on the order of $20 to $80 a year for a typical retired household. The income line where the exemption credits start to shrink moves from $252,203 to about $260,778 single and $521,561 joint; California prints that line in its Form 540 instructions, which are not out yet, so those two figures are its 2025 lines grown by the same 3.4% and will be checked when the instructions appear.",
+      "**Where to see them.** How the math works, under California, now lists tax year 2026 and links the Franchise Tax Board's 2026 rate schedules and its announcement of the 2026 amounts.",
+    ],
+  },
+  {
     id: 519,
     date: '2026-12-04',
     title: 'Medicare\'s 2027 premiums and income steps, used from 2027 on',
@@ -319,19 +330,6 @@ export const CHANGELOG_RECENT = [
       "**Plan the rule to a cautious age.** The rule measured your chance of lasting to your life expectancy, an age many people outlive; past it, the rule had only a few years to work with and often cut hard in the 90s. It now plans further ahead: a single person to the later of life expectancy and the age about 1 in 4 people of their age and sex reach, and a couple, the last survivor to the year by which about 1 in 4 couples like them still have one alive. The first of a couple to die stays at their life expectancy; if the other is the one left, they are planned to their own cautious age from then on, and a spouse whose short life expectancy you set for a health reason does not stretch the other\u2019s. Ages come from the Social Security life table. Your plan itself still ends at your life expectancy.",
       "**What it costs.** A little spending along the way. Across every real start since 1928, lifetime spending came out 1 to 3% lower than before for a 65-year-old single person and 3 to 6% lower for a couple, which for a tight couple\u2019s plan can mean spending a little below a fixed plan over a lifetime. It works like insurance against a long life: in return, simulated markets that also sample how long you live lasted about 1 to 3 points more often for a single person and 3 to 6 points for a couple. Every real-history start lasted either way. Someone who lives well past the cautious age can still see the rule cut to the floor.",
       "**Your choice.** Under Risk-Based Guardrails, Plan the rule to shows the ages it uses. If you set a short life expectancy for a health reason, choose your life expectancy there.",
-    ],
-  },
-  {
-    id: 490,
-    date: '2026-11-03',
-    title: 'Risk-based guardrails reset spending when your household changes',
-    summary: 'After a spouse dies or someone outlives the age the plan assumes, risk-based guardrails now bring spending down to your target chance if the change left it lower.',
-    items: [
-      "**A fresh level after a death.** Before, after a spouse died the rule kept the survivor\u2019s spending where it was unless the chance of lasting fell below 50%, so a survivor could spend for years at a lower chance than a new plan would accept: on one sample couple, 66\u201377% for 18 years. Now, in the first year after a death, after someone lives past the age your plan assumes (and every five years after that), or, in the simulated markets, when a care need you did not enter begins: if the change lowered the chance below your Raise to level (80% by default), spending comes down to the level that gives it, where a new plan would start.",
-      "**What it does not do.** It never raises spending, never goes below your floor, and skips a change that left you better off, for example when the survivor\u2019s lower spending more than makes up for the lost income. That one cut goes all the way, whatever How far to move says, and can be deeper than Cut back to. Life insurance paid to a survivor now counts as savings going into that year, so the rule does not cut the year the check arrives. Year by Year marks the year \u201creset after a death\u201d.",
-      "**How much it changes.** On the sample couple the survivor\u2019s chance returns to 81% the year after the death and climbs from there, and spending stays above the plan\u2019s own level. Across every real start since 1928 the effect is small: every start lasted either way, and lifetime spending was 0.3% lower.",
-      "**Life insurance in Year by Year.** The year a death benefit is paid to the survivor, Year by Year now shows it under income, as money received into Taxable and free of income tax, and Where the money goes counts it under Saved. In today\u2019s dollars it also says the amount in the dollars of the year it is paid, so a $127,000 policy paid in 2059 does not look like a smaller one. Before, it went into the balance without a line saying so. A policy whose death benefit is $0 pays nothing at a death; if yours shows nothing that year, check the death benefit under your policy.",
-      "**Your plan.** Only plans with risk-based guardrails on, and only after a death, a long life or sampled care, will read differently. You can turn it off under Risk-Based Guardrails.",
     ],
   },
 ];

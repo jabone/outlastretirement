@@ -19,10 +19,10 @@ import { assertKnownInputKeys } from './knownInputKeys';
 
 describe('Q-17: states subtract their own standard deduction before their rate schedule', () => {
   it('California uses the FTB 540 amounts, not the federal deduction and not zero', () => {
-    expect(CA_STD_DEDUCTION_SINGLE).toBe(5706);
+    expect(CA_STD_DEDUCTION_SINGLE).toBe(5900);
     expect(CA_STD_DEDUCTION_MFJ).toBe(2 * CA_STD_DEDUCTION_SINGLE);
     // The deduction shifts the whole schedule down by its own amount: two
-    // incomes $5,706 apart, both inside the flat 9.3% band and both below
+    // incomes $5,900 apart, both inside the flat 9.3% band and both below
     // the exemption-credit phase-out, differ by exactly one bracket step.
     const at200k = calculateStateTaxes(200000, 0, 0, 'ca', false, false, 'Single', 70, 70);
     const atLess = calculateStateTaxes(200000 - CA_STD_DEDUCTION_SINGLE, 0, 0, 'ca', false, false, 'Single', 70, 70);

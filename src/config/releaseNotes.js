@@ -23,6 +23,14 @@ export const RELEASE_NOTES_WEEKS = 6;
 
 export const RELEASE_WEEKS = [
   {
+    weekOf: '2026-12-07',
+    headline: 'California\u2019s 2026 tax figures',
+    bullets: [
+      { title: 'California\u2019s 2026 brackets, standard deduction and exemption credits', ids: [520],
+        text: 'A California plan now uses the figures the Franchise Tax Board published for 2026 ($5,900 / $11,800 standard deduction, $158 exemption credit, every bracket 3.4% wider) instead of the 2025 figures grown by your inflation rate, and grows them from 2026. Your numbers will change a little if you pay California tax.' },
+    ],
+  },
+  {
     weekOf: '2026-11-30',
     headline: 'Medicare\u2019s 2027 figures',
     bullets: [
@@ -94,28 +102,6 @@ export const RELEASE_WEEKS = [
         text: 'A spouse with no paycheck now starts Medicare at 65 rather than waiting on a job she does not have, and HSA contributions stop once Medicare starts, at 65 for someone who enrolls then, or the year Social Security is claimed for someone still on a work health plan. The Social Security section says what to do if a former spouse\u2019s record pays more. Your numbers will change if your plan contributes to an HSA after 65.' },
     ],
   },
-  {
-    weekOf: '2026-10-26',
-    headline: 'Roth conversions up to your deductions, and a survivor keeps a larger own check',
-    bullets: [
-      { title: 'A plainer app for someone new to retirement planning', ids: [461, 471, 472, 473, 474, 475, 476, 477],
-        text: 'The welcome screen leads with six short questions and a sample family, Quick Setup asks only what you would know and ends with a list of what it assumed for you, and until you enter your own figures the app says the ones on screen are a sample. The spending suggestion now starts from what your pay leaves today, instead of a rule of thumb that counted taxes and health insurance twice. A plan that is not on track says what that means in plain words, and the Dashboard opens with three changes that would help, each one click to try and undo. A new plan starts Medicare when your work health plan ends rather than at 65 regardless. Year by Year opens on a short summary, the Optimizers say what each strategy leaves your heirs and ask before changing your plan, and the home page starts with the lessons. A new Help page, What does this mean?, explains the retirement words the app uses, and the Dashboard and home page use plainer words of their own. Asking for Premium, in the app and on the website, opens your request already written in Gmail, Outlook.com or Yahoo Mail, with the address and subject to copy for any other email. And when your connection drops, the offline notice shrinks to a small pill after a few seconds so it no longer covers your figures.' },
-      { title: 'A planner\u2019s review: how long a couple plans for, what care and cover cost, and more', ids: [468, 469, 470],
-        text: 'Household shows a couple the odds at least one of them is alive when the plan ends, and Plan Feedback flags it when those odds are one in four or better. A new plan\u2019s long-term care cost is $75,000 a year, near the national median; its health cover before 65 is priced from the marketplace benchmark for each person\u2019s age and state, so it rises with age; the Social Security spousal benefit is on; pension cost-of-living adjustments start at 0; and an annuity you own has a start age and pays a level amount unless you mark it indexed. Every plan that counts on Social Security states, under its verdict and in print, what happens with average returns if the trust fund runs out and benefits are cut. The return fields say what each is after inflation, the Action Plan reads as what the plan assumes, a new plan drops spending once one spouse\u2019s life expectancy has passed, the Monte Carlo states its margin, and saved plans keep every figure they had. The privacy policy adds a section for readers in the EU and the UK.' },
-      { title: 'Three defaults a planner would question', ids: [467],
-        text: 'Quick Setup asks your state and taxes the plan by it; a new plan\u2019s employer match stops at 6% of pay, as real formulas do; and Medicare years carry a $4,500-a-person line for the supplement, dental, vision and out-of-pocket costs that Part B and Part D do not cover. Plans saved earlier keep their figures until you set the new fields.' },
-      { title: 'Plainer about what the numbers are', ids: [466],
-        text: 'A planner\u2019s review of the words: Plan Feedback describes instead of advising, the verdict names the risks the plan has not tested, a shortfall is called one, no rate prints as 100%, and the printed report shows the same verdict the app does. The first-visit notice links the Terms and adds that a projection is only as good as its inputs.' },
-      { title: 'A year-by-year Roth conversion schedule, found on your device', ids: [465],
-        text: 'A new Roth conversion strategy picks a bracket for each year, and Find my best schedule searches, in your browser, for the one that leaves your heirs the most after tax or lets you spend the most for life, within your Medicare-surcharge and ACA limits. Your numbers change only if you choose it.' },
-      { title: 'Choose the month Social Security starts', ids: [464],
-        text: 'Each spouse can pick the month their benefit starts, in the year they reach their claiming age. It is priced by the month, as Social Security does, and the first year pays only the months received. January keeps the whole-year plan, so your numbers change only if you pick a later month.' },
-      { title: 'Roth conversions up to your deductions, with no federal income tax', ids: [463],
-        text: 'Fill-to-bracket Roth conversions can target 0%: each year the plan converts only as much as your deductions cover, so the conversion adds no federal income tax, though it can still raise state tax, the taxable share of Social Security and Medicare surcharges. The Roth Ladder Optimizer now tries it too. Your numbers change only if you choose it.' },
-      { title: 'A survivor keeps a larger own Social Security check', ids: [462],
-        text: 'A widow or widower whose own Social Security is larger now keeps it, and starts the survivor benefit only in the year it pays more, at the latest unreduced at full retirement age. Before, its reduction was fixed in the first year alone, so it could never overtake their own. Your numbers will change if your plan has such a survivor; their income can only go up.' },
-    ],
-  },
 ];
 
 // Older history, a quarter at a time. `through` is the last day the summary
@@ -125,16 +111,20 @@ export const RELEASE_QUARTERS = [
     quarter: '2026-Q4',
     label: 'October 2026',
     from: '2026-10-01',
-    through: '2026-10-25',
-    headline: 'Every retirement since 1928, privacy you can check, the Learn lessons, Premium as its own module, and investment fees',
+    through: '2026-11-01',
+    headline: 'Every retirement since 1928, privacy you can check, the Learn lessons, Premium as its own module, investment fees, and a plainer app',
     ids: [
       352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373,
       374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391,
       392, 393, 394, 395, 396, 397, 398, 399, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432,
       // Week of October 19
       433, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455, 456, 457, 458, 459, 460,
+      // Week of October 26
+      461, 462, 463, 464, 465, 466, 467, 468, 469, 470, 471, 472, 473, 474, 475, 476, 477,
     ],
     bullets: [
+      { title: 'A plainer app for someone new, a planner\u2019s review of the defaults, and new choices for Roth conversions and Social Security',
+        text: 'The welcome screen leads with six short questions and a sample family, Quick Setup asks only what you would know, a plan that is not on track says what that means and the Dashboard opens with three changes to try; a new Help page explains the retirement words the app uses. From a planner\u2019s review: a couple sees the odds one of them is alive when the plan ends, long-term care and pre-65 health cover get realistic defaults, the trust-fund case is stated under every verdict, the employer match stops at 6% of pay, Medicare years carry a $4,500-a-person supplement line, and the words describe rather than advise. A year-by-year Roth conversion schedule found on your device, conversions up to your deductions at 0%, the month Social Security starts, and a survivor who keeps a larger own check.' },
       { title: 'Investment fees in every plan, and tax corrections from a second outside review',
         text: 'Plans pay fund expenses and an advisor fee, with a Risk page that shows what fees cost; a Keep at Least balance; market history back to 1871; and three short answers a plan carries about what it should maximize and what you won\u2019t risk. Corrections to the alternative minimum tax for itemizers, Roth conversions that pay what the bracket owes, the optimizers\u2019 treatment of a charitable bequest, dividend taxation, a working survivor\u2019s earnings test and early Roth draws on marketplace coverage.' },
       { title: 'Every retirement since 1928, and privacy you can check',
