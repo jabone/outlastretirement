@@ -301,7 +301,16 @@ export function dividendMonthSummary(rows) {
       : recorded === 0 ? 'all estimated' : `${recorded} recorded, the rest estimated`;
     parts.push(`Over the past ${past.length === 1 ? 'month' : `${past.length} months`}, dividends total ${spokenDollars(past.reduce((s, r) => s + val(r), 0))} (${basis}).`);
   }
-  if (ahead.length > 0) parts.push(`${ahead.length === 1 ? 'The next month is' : `The next ${ahead.length} months are`} estimated at ${spokenDollars(ahead.reduce((s, r) => s + val(r), 0))}.`);
+  if (ahead.length > 0) {
+    // The month in progress may already hold real payments; say so rather
+    // than calling the whole figure an estimate.
+    const arrived = ahead.reduce((s, r) => s + (Number(r.actualPart) || 0), 0);
+    const total = spokenDollars(ahead.reduce((s, r) => s + val(r), 0));
+    const span = ahead.length === 1 ? 'The next month' : `The next ${ahead.length} months`;
+    parts.push(arrived > 0
+      ? `${span} ${ahead.length === 1 ? 'comes' : 'come'} to ${total}, of which ${spokenDollars(arrived)} has already arrived this month; the rest is estimated.`
+      : `${span} ${ahead.length === 1 ? 'is' : 'are'} estimated at ${total}.`);
+  }
   const big = rows.reduce((m, r) => (val(r) > val(m) ? r : m), rows[0]);
   if (val(big) > 0) parts.push(`The largest month is ${big.longLabel || big.label} at ${spokenDollars(val(big))}.`);
   return parts.join(' ');

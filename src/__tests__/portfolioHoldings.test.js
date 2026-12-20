@@ -2103,19 +2103,18 @@ describe('portfolioHoldings', () => {
       expect(sumActualDistributions([a, b], 2026)).toBeCloseTo(678.2, 4);
     });
 
-    it('INCLUDES the month in progress, unlike the chart', () => {
-      // The chart leaves an in-progress month on its estimate so a
-      // part-finished month is not drawn as a dip; a "received this year"
-      // total has no such reason to hold anything back.
+    it('INCLUDES the month in progress, and agrees with the chart\'s partial month', () => {
       const h = createHolding({ symbol: 'AAA' });
       h.distributionEvents = [
         createDistributionEvent({ date: '2026-02-10', grossAmount: 100 }),
         createDistributionEvent({ date: '2026-06-05', grossAmount: 50 }),
       ];
       expect(sumActualDistributions([h], 2026)).toBeCloseTo(150, 5);
-      // ...while the chart's June row stays estimated mid-June.
+      // ...and the chart's June row carries the same $50 as received so far.
       const rows = computeRollingDividendTimeline([h], { asOfDate: new Date('2026-06-15T00:00:00Z') });
-      expect(rows.find((r) => r.key === '2026-06').basis).toBe('estimated');
+      const june = rows.find((r) => r.key === '2026-06');
+      expect(june.basis).toBe('partial');
+      expect(june.actualPart).toBeCloseTo(50, 5);
     });
 
     it('ignores other years and an empty portfolio', () => {
@@ -2420,13 +2419,48 @@ describe('portfolioHoldings', () => {
       expect(march.actualValue).toBe(0);
     });
 
-    it('keeps the month IN PROGRESS estimated even when payments are already logged in it', () => {
-      const holding = quarterly();
-      holding.distributionEvents = [createDistributionEvent({ date: '2026-06-02', grossAmount: 7 })];
-      const june = rowFor(run([holding]), '2026-06');
+    it('the month IN PROGRESS with nothing logged yet is the estimate', () => {
+      const june = rowFor(run([quarterly()]), '2026-06');
       expect(june.basis).toBe('estimated');
       expect(june.value).toBeCloseTo(10, 5);
-      expect(june.actualValue).toBeCloseTo(7, 5);
+      expect(june.actualPart).toBe(0);
+      expect(june.estPart).toBeCloseTo(10, 5);
+    });
+
+    it('the month IN PROGRESS, once a holding has paid, counts what arrived in place of that holding\'s estimate', () => {
+      // A holding that has paid this month is done for the month: its $47
+      // replaces its $10 estimate, it is not added on top of it.
+      const holding = quarterly();
+      holding.distributionEvents = [createDistributionEvent({ date: '2026-06-02', grossAmount: 47 })];
+      const june = rowFor(run([holding]), '2026-06');
+      expect(june.basis).toBe('partial');
+      expect(june.actualPart).toBeCloseTo(47, 5);
+      expect(june.estPart).toBe(0);
+      expect(june.value).toBeCloseTo(47, 5);
+      expect(june.count).toBe(1);
+    });
+
+    it('the month IN PROGRESS keeps the estimate of every holding that has NOT paid yet', () => {
+      const paid = quarterly();
+      paid.distributionEvents = [createDistributionEvent({ date: '2026-06-02', grossAmount: 47 })];
+      const unpaid = createHolding({ symbol: 'BBB', shares: 10, dividendFrequency: 'monthly', annualDividendPerShare: 12 }); // $10/month
+      const june = rowFor(run([paid, unpaid]), '2026-06');
+      expect(june.basis).toBe('partial');
+      expect(june.actualPart).toBeCloseTo(47, 5);
+      expect(june.estPart).toBeCloseTo(10, 5);
+      expect(june.value).toBeCloseTo(57, 5);
+      expect(june.count).toBe(2);
+      // The month's full estimate is still on the row for anyone who wants it.
+      expect(june.estValue).toBeCloseTo(20, 5);
+    });
+
+    it('a settled month is never partial, and a future month never is', () => {
+      const holding = quarterly();
+      holding.distributionEvents = [createDistributionEvent({ date: '2026-03-10', grossAmount: 6 })];
+      const rows = run([holding]);
+      expect(rowFor(rows, '2026-03').basis).toBe('actual');
+      expect(rows.filter((r) => r.basis === 'partial')).toHaveLength(0);
+      for (const r of rows) expect(r.value).toBeCloseTo(r.actualPart + r.estPart, 5);
     });
 
     it('never marks a future month actual', () => {
@@ -2614,9 +2648,23 @@ describe('portfolioHoldings', () => {
       expect(quarters[0].value).toBeCloseTo(estFor(0), 6);
       expect(quarters[3].actual).toBe(0);
       expect(year.value).toBeCloseTo(quarters.reduce((t, q) => t + q.value, 0), 6);
-      // A payment in the month in progress is not "finished" yet.
-      h.distributionEvents = [createDistributionEvent({ date: '2026-09-02', type: 'dividend', grossAmount: 5000 })];
-      expect(computeCalendarQuarterTotals([h], { asOfDate }).quarters[2].actual).toBe(0);
+    });
+
+    it('the month in progress counts what has arrived, so the Year total is never below "received this year"', () => {
+      // The $46,000 December capital gain distribution case: it used to be
+      // swapped for the holding's own small estimate until January.
+      const paid = createHolding({ symbol: 'AAA', shares: 100, annualDividendPerShare: 4, dividendFrequency: 'quarterly' });
+      paid.distributionEvents = [createDistributionEvent({ date: '2026-12-18', type: 'capitalGainDistribution', grossAmount: 46000 })];
+      const unpaid = createHolding({ symbol: 'BBB', shares: 100, annualDividendPerShare: 12, dividendFrequency: 'monthly' }); // $100 a month
+      const asOfDate = new Date('2026-12-19T12:00:00Z');
+      const { quarters, year } = computeCalendarQuarterTotals([paid, unpaid], { asOfDate });
+      // Q4: Oct + Nov on the estimate (nothing logged: $100 each, AAA pays
+      // only in Dec), Dec = $46,000 received + BBB's $100 still expected.
+      expect(quarters[3].actual).toBeCloseTo(46000, 6);
+      expect(quarters[3].estimated).toBeCloseTo(100 + 100 + 100, 6);
+      expect(quarters[3].value).toBeCloseTo(46300, 6);
+      expect(year.actual).toBeCloseTo(46000, 6);
+      expect(year.value).toBeGreaterThanOrEqual(46000);
     });
   });
 

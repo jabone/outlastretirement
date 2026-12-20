@@ -700,8 +700,21 @@ export function computeProjectedPayoutSchedule(holding, { year, asOfDate = new D
 //                   confident zero. Same "missing input -> excluded, not
 //                   guessed" rule as the rest of this file.
 //
-// The month in progress stays 'estimated' even once payments are logged in
-// it: it is a partial month and would read as a dip against its neighbors.
+//   'partial'    -- the month IN PROGRESS, once anything is recorded in it.
+//                   Each holding contributes what it has already paid this
+//                   month if it has paid anything, else its estimate: the
+//                   month is what has arrived plus what is still expected
+//                   from the holdings that have not paid yet. It used to
+//                   stay 'estimated' until it ended (a partial month would
+//                   read as a dip), which was right for a month running
+//                   below its estimate and wrong for the one that matters
+//                   most: a December capital gain distribution several
+//                   times the dividend estimate was replaced by that
+//                   estimate for two weeks, and the Year pill sat tens of
+//                   thousands below "actually received this year".
+//
+// Every row carries `actualPart` and `estPart` (value is their sum) so a
+// chart can stack what arrived under what is still expected.
 //
 // `key` is 'YYYY-MM' and is what the UI filters on. An index into the
 // window would point at a different month tomorrow.
@@ -719,43 +732,69 @@ export function computeRollingDividendTimeline(holdings = [], { asOfDate = new D
       year,
       month,
       settled: offset < 0, // strictly before the month in progress
+      inProgress: offset === 0,
       estValue: 0, estCount: 0, actualValue: 0, actualCount: 0,
+      // The estimate from holdings that have NOT paid this month yet --
+      // what the in-progress month still expects on top of what arrived.
+      estUnpaidValue: 0, estUnpaidCount: 0,
     });
   }
   const byKey = new Map(months.map((m) => [m.key, m]));
   const years = [...new Set(months.map((m) => m.year))];
 
   for (const holding of holdings || []) {
+    // Per holding, per month: its estimate and whether it has paid, so the
+    // in-progress month can take one or the other per holding.
+    const mine = new Map();
+    const slot = (key) => {
+      if (!mine.has(key)) mine.set(key, { est: 0, estCount: 0, paid: false });
+      return mine.get(key);
+    };
     for (const year of years) {
       for (const ev of computeProjectedPayoutSchedule(holding, { year, asOfDate })) {
-        const m = byKey.get(ev.date.slice(0, 7));
+        const key = ev.date.slice(0, 7);
+        const m = byKey.get(key);
         if (!m) continue;
         m.estValue += ev.estGrossAmount;
         m.estCount += ev.estPayments || 1;
+        const s = slot(key);
+        s.est += ev.estGrossAmount;
+        s.estCount += ev.estPayments || 1;
       }
       for (const rec of collectActualDistributions(holding, year)) {
-        const m = byKey.get(rec.date.slice(0, 7));
+        const key = rec.date.slice(0, 7);
+        const m = byKey.get(key);
         if (!m) continue;
         m.actualValue += rec.amount;
         m.actualCount += 1;
+        slot(key).paid = true;
       }
+    }
+    for (const [key, s] of mine) {
+      if (s.paid) continue;
+      const m = byKey.get(key);
+      m.estUnpaidValue += s.est;
+      m.estUnpaidCount += s.estCount;
     }
   }
 
   return months.map((m) => {
-    const basis = m.settled && m.actualCount > 0 ? 'actual' : 'estimated';
-    return {
-      ...m,
-      basis,
-      value: basis === 'actual' ? m.actualValue : m.estValue,
-      count: basis === 'actual' ? m.actualCount : m.estCount,
-    };
+    const basis = m.actualCount > 0 && m.settled ? 'actual'
+      : m.actualCount > 0 && m.inProgress ? 'partial'
+        : 'estimated';
+    const actualPart = basis === 'estimated' ? 0 : m.actualValue;
+    const estPart = basis === 'actual' ? 0 : basis === 'partial' ? m.estUnpaidValue : m.estValue;
+    const count = basis === 'actual' ? m.actualCount
+      : basis === 'partial' ? m.actualCount + m.estUnpaidCount
+        : m.estCount;
+    return { ...m, basis, actualPart, estPart, value: actualPart + estPart, count };
   });
 }
 
 // The calendar year's quarters on the SAME rule the chart draws its bars
 // by (changelog 207): a finished month with anything received counts what
-// was received, every other month its estimate. The Q1-Q4 / Year pills
+// was received, the month in progress what has arrived plus what its unpaid
+// holdings still expect, every other month its estimate. The Q1-Q4 / Year pills
 // used to add up estimates only, so a quarter with a $32,000 capital gain
 // distribution showed its $2,000 dividend estimate under the bar that
 // showed the $32,000.
@@ -766,7 +805,10 @@ export function computeCalendarQuarterTotals(holdings = [], { asOfDate = new Dat
   for (const r of rows) {
     const q = quarters[Math.floor(r.month / 3)];
     q.value += r.value;
-    if (r.basis === 'actual') q.actual += r.value; else q.estimated += r.value;
+    // A partial month (in progress, something received) splits: what
+    // arrived is actual, what the unpaid holdings still expect is estimate.
+    q.actual += r.actualPart;
+    q.estimated += r.estPart;
   }
   const year = quarters.reduce((t, q) => ({ value: t.value + q.value, actual: t.actual + q.actual, estimated: t.estimated + q.estimated }), { value: 0, actual: 0, estimated: 0 });
   return { quarters, year };

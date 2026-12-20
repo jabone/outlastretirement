@@ -68,6 +68,15 @@ describe('smaller chart summaries', () => {
     expect(dividendMonthSummary(rows)).toBe('Over the past 2 months, dividends total $2,000 (1 recorded, the rest estimated). The next month is estimated at $2,000. The largest month is Dec 2026 at $2,000.');
   });
 
+  it('Dividends by month: a month in progress with payments already in says so', () => {
+    const rows = [
+      { settled: true, basis: 'actual', value: 1500, actualPart: 1500, estPart: 0, longLabel: 'Nov 2026' },
+      { settled: false, basis: 'partial', value: 46100, actualPart: 46000, estPart: 100, longLabel: 'Dec 2026' },
+      { settled: false, basis: 'estimated', value: 100, actualPart: 0, estPart: 100, longLabel: 'Jan 2027' },
+    ];
+    expect(dividendMonthSummary(rows)).toBe('Over the past month, dividends total $2,000 (all recorded). The next 2 months come to $46,000, of which $46,000 has already arrived this month; the rest is estimated. The largest month is Dec 2026 at $46,000.');
+  });
+
   it('every chart in the app sits in a ChartFigure', () => {
     const charts = ['DieWithZeroChart', 'AgeFinderChart', 'CashFlowSankeyChart', 'BenchmarkTrajectoryChart', 'RebalanceAllocationChart', 'AllocationDonutChart', 'DividendMonthChart'];
     const files = ['components/ReadinessTools.jsx', 'components/CashFlowExplorer.jsx'];

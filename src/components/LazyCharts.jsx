@@ -1130,10 +1130,13 @@ export function AllocationDonutChart({ data, formatCurrency, colors = null, show
 
 // 12. Dividend Income by Month (Detailed Holdings -> Dividends)
 //
-// Twelve bars, one per calendar month of the current year. Each bar shows
-// EITHER what actually landed (a settled month with logged distributions)
-// or the projection (everything else) -- computeMonthlyDividendTimeline in
-// portfolioHoldings.js owns that rule and hands each row a `basis`.
+// One bar per month of a rolling window. A bar shows what actually landed
+// (a settled month with logged distributions), the projection (everything
+// else), or -- for the month in progress once something has arrived --
+// what landed stacked under what the holdings that have not paid yet still
+// expect. computeRollingDividendTimeline in portfolioHoldings.js owns that
+// rule and hands each row a `basis` plus the two parts (actualPart,
+// estPart) every bar is drawn from.
 //
 // The two bases are told apart by TEXTURE, not by hue: actual months are a
 // solid fill, estimated months a diagonal hatch of the same color. Hue is
@@ -1184,6 +1187,13 @@ function DividendBasisLegend() {
 export function DividendMonthChart({ data, activeMonth = null, onSelectMonth, formatCurrency }) {
   const format = getFormatter(formatCurrency);
   if (!data || data.length === 0) return null;
+  // An empty part is null, not 0, so the tooltip (which drops null series)
+  // lists one line for an ordinary month and two for a partial one.
+  const rows = data.map((row) => ({
+    ...row,
+    actualPart: row.actualPart > 0 ? row.actualPart : null,
+    estPart: row.estPart > 0 ? row.estPart : null,
+  }));
   return (
     <ResponsiveContainer width="100%" height="100%">
       {/* The click target is the whole COLUMN, not the bar. A month worth a
@@ -1197,12 +1207,12 @@ export function DividendMonthChart({ data, activeMonth = null, onSelectMonth, fo
           a tall bar would fire twice and toggle the filter straight back
           off. */}
       <BarChart
-        data={data}
+        data={rows}
         margin={{ top: 8, right: 8, left: 4, bottom: 0 }}
         barCategoryGap="28%"
         onClick={(state) => {
           if (!onSelectMonth) return;
-          const key = resolveChartMonthIndex(state, data);
+          const key = resolveChartMonthIndex(state, rows);
           if (key !== null) onSelectMonth(key);
         }}
         style={{ cursor: onSelectMonth ? 'pointer' : 'default' }}
@@ -1217,13 +1227,15 @@ export function DividendMonthChart({ data, activeMonth = null, onSelectMonth, fo
         <Tooltip
           content={<ChartTooltip />}
           cursor={{ fill: 'rgba(42, 127, 122, 0.08)' }}
-          formatter={(value, _name, item) => {
+          formatter={(value, name, item) => {
             const row = item?.payload || {};
+            if (row.basis === 'partial') {
+              return [format(value), name === 'actualPart' ? 'Received so far' : 'Still expected (estimate)'];
+            }
             const n = Math.round(row.count || 0);
-            const actual = row.basis === 'actual';
             return [
               `${format(value)} across ${n} payment${n === 1 ? '' : 's'}`,
-              actual ? 'Actual income' : 'Estimated income',
+              row.basis === 'actual' ? 'Actual income' : 'Estimated income',
             ];
           }}
           labelFormatter={(label, payload) => {
@@ -1231,13 +1243,20 @@ export function DividendMonthChart({ data, activeMonth = null, onSelectMonth, fo
             if (!row) return label;
             // Always the full month AND year: the window spans a year
             // boundary, so a bare "Dec" is ambiguous on this chart.
-            return `${row.longLabel} \u2014 ${row.basis === 'actual' ? 'actual, from your ledger' : 'estimated'}`;
+            const basis = row.basis === 'actual' ? 'actual, from your ledger'
+              : row.basis === 'partial' ? 'in progress: received so far plus what is still expected'
+                : 'estimated';
+            return `${row.longLabel} \u2014 ${basis}`;
           }}
         />
         <Legend verticalAlign="bottom" height={22} content={<DividendBasisLegend />} />
+        {/* Two stacked series, the same bar for an ordinary month (one of
+            the two parts is zero) and a split bar for the month in
+            progress: what arrived, solid, under what is still expected,
+            hatched. */}
         <Bar
-          dataKey="value"
-          radius={[4, 4, 0, 0]}
+          dataKey="actualPart"
+          stackId="month"
           // A month that paid something should look different from a month
           // that paid nothing, even at this scale -- minPointSize floors a
           // NON-zero bar at 2px (a zero stays at zero, so it never invents
@@ -1246,19 +1265,33 @@ export function DividendMonthChart({ data, activeMonth = null, onSelectMonth, fo
         >
           {data.map((entry) => {
             const isActive = activeMonth === entry.key;
-            const isPast = !!entry.settled;
-            const isActual = entry.basis === 'actual';
-            const solid = isActive ? 'var(--accent-primary)' : DIVIDEND_BAR_COLOR;
-            const hatch = isActive ? 'url(#dividendHatchActive)' : 'url(#dividendHatchBase)';
             return (
               <Cell
                 key={entry.key}
-                fill={isActual ? solid : hatch}
+                fill={isActive ? 'var(--accent-primary)' : DIVIDEND_BAR_COLOR}
                 // A settled month showing its real payments is the most
                 // trustworthy bar on the chart, so it is never dimmed for
-                // being in the past -- only unlogged past months are.
-                fillOpacity={isActive ? 1 : (isPast && !isActual ? 0.35 : 0.8)}
+                // being in the past.
+                fillOpacity={isActive ? 1 : 0.8}
                 stroke={isActive ? 'var(--accent-primary)' : 'none'}
+                radius={entry.estPart > 0 ? 0 : [4, 4, 0, 0]}
+              />
+            );
+          })}
+        </Bar>
+        <Bar dataKey="estPart" stackId="month" minPointSize={2}>
+          {data.map((entry) => {
+            const isActive = activeMonth === entry.key;
+            const isPast = !!entry.settled;
+            return (
+              <Cell
+                key={entry.key}
+                fill={isActive ? 'url(#dividendHatchActive)' : 'url(#dividendHatchBase)'}
+                // Only an unlogged PAST month is dimmed: an estimate the
+                // calendar has already overtaken.
+                fillOpacity={isActive ? 1 : (isPast ? 0.35 : 0.8)}
+                stroke={isActive ? 'var(--accent-primary)' : 'none'}
+                radius={[4, 4, 0, 0]}
               />
             );
           })}

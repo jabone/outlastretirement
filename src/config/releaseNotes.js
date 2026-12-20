@@ -23,6 +23,14 @@ export const RELEASE_NOTES_WEEKS = 6;
 
 export const RELEASE_WEEKS = [
   {
+    weekOf: '2026-12-14',
+    headline: 'A payment that lands this month shows this month',
+    bullets: [
+      { title: 'The Distributions panel counts a payment the day it arrives', ids: [521], premium: true,
+        text: 'In Detailed Holdings, the current month\u2019s bar, its quarter and the Year total now include what has been received so far, drawn as received under what the holdings that have not paid yet still expect, and the month\u2019s payments are listed above the estimates. Until now a large December fund distribution stayed off the chart and out of the Year total until January.' },
+    ],
+  },
+  {
     weekOf: '2026-12-07',
     headline: 'California\u2019s 2026 tax figures',
     bullets: [
@@ -80,28 +88,6 @@ export const RELEASE_WEEKS = [
         text: 'From 2027 a plan set to contribute the most allowed uses the 2027 limits: $25,500 to a 401(k), larger catch-ups, $7,500 to an IRA and $4,500 to an HSA ($9,000 family). The law lets each person give up to $114,000 to charity straight from an IRA; the app applies one limit to the household. Auto-Max for a 401(k) now keeps the Roth you enter inside the limit. Marketplace health coverage uses the 2027 credit table, and Virginia\u2019s standard deduction rises from 2027.' },
     ],
   },
-  {
-    weekOf: '2026-11-02',
-    headline: 'When a survivor starts Social Security, and Medicare and HSA rules a benefits counselor would check',
-    bullets: [
-      { title: 'Premium Retirement Income shows withdrawals by account', ids: [504],
-        text: 'Each retired year is now shown by where the money comes from, brokerage, IRA/401(k) or Roth, instead of dividends and share sales, since a dividend inside an IRA is still an IRA withdrawal. Brokerage dividends get their own card, and the table adds taxes, conversions, charity gifts and any amount not covered.' },
-      { title: 'A Survivor\u2019s Guide for the spouse who carries the plan on', ids: [503, 501, 499, 498, 497, 496, 495, 494, 493, 492],
-        text: 'Tax & Estate prints a guide for each of you, written as if the other died this year: what the plan spends and how long it lasts, the income that continues, the first steps and who to call, where the money is kept, how to open the plan in the app, and each year\u2019s spending and which accounts to take it from, in today\u2019s dollars, with a note from you at the top, and a short first-weeks page; after a death, housing now keeps its full cost for the one left, a survivor still working keeps the household budget, a survivor with a dependent child keeps joint tax brackets for two years and then files as head of household, a new plan assumes spending other than housing falls 30% for one person, and a survivor under 59\u00bd can keep an inherited IRA free of the 10% penalty. Benefits such as an employer\u2019s survivor income, as a dollar amount or a share of pay, or group life insurance can be added and counted in the plan, and the survivor\u2019s Social Security uses the survivors\u2019 age table and compares taking one benefit first and switching. The printed report now also carries your Risk & Stress notes.' },
-      { title: 'When a widow or widower starts the survivor benefit', ids: [502, 478],
-        text: 'Each of you now has a survivor benefit start age under Plan \u2192 Income \u2192 Social Security, as soon as possible unless you choose a later one. Compare start ages for this plan runs your plan once for each age and shows the yearly check, the savings left at the end, any years the money runs short and when waiting pays back, and marks the best age for your plan, including a full retirement age with months, such as 66 and 8 months.' },
-      { title: 'Your stock and bond mix, overall and by account', ids: [485, 484, 483, 480],
-        text: 'Pre-Tax, Roth, Taxable and HSA can each have their own stock share, so the plan shows what holding bonds in Pre-Tax and stocks in Roth does to taxes, required withdrawals and what heirs keep. Premium puts your plan beside the same plan with its bonds in Pre-Tax first, fills the shares in from your holdings, where a balanced or target-date fund now counts by its own split, and filters holdings by tax type. A new plan also grows at what its mix earns, 6.5% for stocks and 4.5% for bonds before inflation; saved plans and the sample families keep their returns.' },
-      { title: 'Risk-based guardrails and variable percentage withdrawal', ids: [500, 495, 491, 490, 489, 488, 487, 482],
-        text: 'A new spending rule moves your spending on your plan\u2019s chance of lasting, re-measured each retired year against real markets, cut below 50% back to a 70% chance and raised at 99% to 80%, all yours to change; it shows its cut and raise amounts in dollars and updates from the year a spouse dies, and says the age its chance runs to; a new plan\u2019s odds of living to each age count Social Security\u2019s expected fall in death rates. The comparison of spending rules also adds VPW, the Bogleheads method.' },
-      { title: 'A shorter answer to Will It Last?', ids: [481],
-        text: 'The Dashboard card gives a one-line answer with the two numbers behind it; what it means, what it assumes and what it leaves out open in What this means.' },
-      { title: 'History checks you can rebuild yourself', ids: [486, 479],
-        text: 'Checked against an independent calculation, the historical test matched from 1928 to the dollar; from 1871 each year\u2019s inflation now reaches spending when it happened, not a year early, which lets three more starts last. The history panel names the stock and bond mix it tests and explains why its most-you-could-spend figure reads a little below FI Calc\u2019s, and the Monte Carlo\u2019s stock and bond swings now match history. A one-click textbook test runs your balance and spending with no taxes, Social Security or fees, the way FI Calc does.' },
-      { title: 'Medicare, HSAs and a former spouse\u2019s record', ids: [478],
-        text: 'A spouse with no paycheck now starts Medicare at 65 rather than waiting on a job she does not have, and HSA contributions stop once Medicare starts, at 65 for someone who enrolls then, or the year Social Security is claimed for someone still on a work health plan. The Social Security section says what to do if a former spouse\u2019s record pays more. Your numbers will change if your plan contributes to an HSA after 65.' },
-    ],
-  },
 ];
 
 // Older history, a quarter at a time. `through` is the last day the summary
@@ -109,10 +95,10 @@ export const RELEASE_WEEKS = [
 export const RELEASE_QUARTERS = [
   {
     quarter: '2026-Q4',
-    label: 'October 2026',
+    label: 'October and early November 2026',
     from: '2026-10-01',
-    through: '2026-11-01',
-    headline: 'Every retirement since 1928, privacy you can check, the Learn lessons, Premium as its own module, investment fees, and a plainer app',
+    through: '2026-11-08',
+    headline: 'Every retirement since 1928, privacy you can check, the Learn lessons, Premium as its own module, investment fees, a plainer app, a Survivor\u2019s Guide and risk-based guardrails',
     ids: [
       352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373,
       374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391,
@@ -121,8 +107,12 @@ export const RELEASE_QUARTERS = [
       433, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455, 456, 457, 458, 459, 460,
       // Week of October 26
       461, 462, 463, 464, 465, 466, 467, 468, 469, 470, 471, 472, 473, 474, 475, 476, 477,
+      // Week of November 2
+      478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504,
     ],
     bullets: [
+      { title: 'A Survivor\u2019s Guide, risk-based guardrails, your mix by account, and withdrawals by account',
+        text: 'Tax & Estate prints a guide for each spouse written as if the other died this year, with the income that continues, the first steps, where the money is kept and each year\u2019s spending; employer survivor benefits and group life insurance count in the plan, and each of you has a survivor benefit start age with a comparison of start ages. A new spending rule moves spending on the plan\u2019s chance of lasting, and the comparison of rules adds VPW. Pre-Tax, Roth, Taxable and HSA can each have their own stock share, and Premium fills them in from your holdings and shows Retirement Income by the account the money comes from. Also a one-line Will It Last? answer, history checks you can rebuild yourself, and Medicare and HSA corrections.' },
       { title: 'A plainer app for someone new, a planner\u2019s review of the defaults, and new choices for Roth conversions and Social Security',
         text: 'The welcome screen leads with six short questions and a sample family, Quick Setup asks only what you would know, a plan that is not on track says what that means and the Dashboard opens with three changes to try; a new Help page explains the retirement words the app uses. From a planner\u2019s review: a couple sees the odds one of them is alive when the plan ends, long-term care and pre-65 health cover get realistic defaults, the trust-fund case is stated under every verdict, the employer match stops at 6% of pay, Medicare years carry a $4,500-a-person supplement line, and the words describe rather than advise. A year-by-year Roth conversion schedule found on your device, conversions up to your deductions at 0%, the month Social Security starts, and a survivor who keeps a larger own check.' },
       { title: 'Investment fees in every plan, and tax corrections from a second outside review',

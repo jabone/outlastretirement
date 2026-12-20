@@ -7,6 +7,18 @@
 // oldest entries, unchanged, to the top of the older list in changelog.js.
 export const CHANGELOG_RECENT = [
   {
+    id: 521,
+    date: '2026-12-19',
+    title: 'A payment that lands this month shows this month',
+    summary: 'The Distributions panel now counts a payment the day it arrives: this month\u2019s bar, its quarter and the Year total include what has been received so far, listed above the estimates.',
+    items: [
+      "**What changed.** The month in progress used to stay on its estimate until it ended, so a December capital gain distribution of $46,000 was replaced on the chart, in Q4 and in the Year total by the holding\u2019s $7,000 dividend estimate for two weeks, while the header\u2019s \u201cactually received this year\u201d already counted it, and the Year total read $40,000 below it. Now, holding by holding, the current month counts what the holding has already paid this month if it has paid anything, and its estimate otherwise. A holding that has paid is not counted twice, and one that has not paid yet keeps its estimate until the month ends.",
+      "**On the chart.** The current month\u2019s bar is drawn in two stacked pieces once anything has arrived: what has been received, solid, under what the holdings that have not paid yet still expect, hatched. The hover names both amounts, and the sentence under the chart says how much of the months ahead has already arrived.",
+      "**Under the chart.** A \u201cReceived so far in\u201d table lists the current month\u2019s payments, logged payments and reinvested shares alike, above the table of what is still projected, in the default view and when the current month or its quarter is selected. The header now says the projected figure is from dividend rates, and the default list of projected payments covers the chart\u2019s six months ahead rather than every month of next year.",
+      "**Your numbers will change** on this panel only, and only in the current month: its bar, its quarter pill and the Year pill rise by what has already arrived. Nothing in the plan itself moves; Retirement Income, the ledger and the year-to-date figure already counted these payments.",
+    ],
+  },
+  {
     id: 520,
     date: '2026-12-11',
     title: 'California\'s 2026 tax figures',
@@ -319,17 +331,6 @@ export const CHANGELOG_RECENT = [
       "**Your note to each other.** Each of you can write a note for the other, printed at the top of the other\u2019s guide: what the plan is trying to do, who to call first, what not to rush. The notes stay in this browser and in Backup Everything, and are never part of your plan settings.",
       "**The spending rule in dollars, for the survivor.** With risk-based guardrails on, the guide says at what savings to cut spending and to what, and when a raise is allowed, from the year the survivor retires.",
       "**Your Risk & Stress notes on paper.** The printed analysis report adds the notes the Risk & Stress page shows only on screen: your risk-based guardrails in dollars, how your plan did in every real retirement since 1871 or 1928, and what fees cost you.",
-    ],
-  },
-  {
-    id: 491,
-    date: '2026-11-03',
-    title: 'Risk-based guardrails plan to a cautious age',
-    summary: 'Risk-based guardrails now measure the chance of lasting to a cautious age, not just your life expectancy, so they are less likely to cut sharply late in life.',
-    items: [
-      "**Plan the rule to a cautious age.** The rule measured your chance of lasting to your life expectancy, an age many people outlive; past it, the rule had only a few years to work with and often cut hard in the 90s. It now plans further ahead: a single person to the later of life expectancy and the age about 1 in 4 people of their age and sex reach, and a couple, the last survivor to the year by which about 1 in 4 couples like them still have one alive. The first of a couple to die stays at their life expectancy; if the other is the one left, they are planned to their own cautious age from then on, and a spouse whose short life expectancy you set for a health reason does not stretch the other\u2019s. Ages come from the Social Security life table. Your plan itself still ends at your life expectancy.",
-      "**What it costs.** A little spending along the way. Across every real start since 1928, lifetime spending came out 1 to 3% lower than before for a 65-year-old single person and 3 to 6% lower for a couple, which for a tight couple\u2019s plan can mean spending a little below a fixed plan over a lifetime. It works like insurance against a long life: in return, simulated markets that also sample how long you live lasted about 1 to 3 points more often for a single person and 3 to 6 points for a couple. Every real-history start lasted either way. Someone who lives well past the cautious age can still see the rule cut to the floor.",
-      "**Your choice.** Under Risk-Based Guardrails, Plan the rule to shows the ages it uses. If you set a short life expectancy for a health reason, choose your life expectancy there.",
     ],
   },
 ];
